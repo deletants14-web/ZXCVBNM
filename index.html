@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS BANK</title>
+<style>
+:root{
+  --bg:#060b17;
+  --panel:rgba(255,255,255,.06);
+  --line:rgba(255,255,255,.12);
+  --text:#eef4ff;
+  --muted:#8fa5c6;
+  --blue:#3aa0ff;
+  --violet:#8b5cf6;
+  --green:#34d399;
+  --red:#fb7185;
+  --gold:#fbbf24;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{
+  font-family:"Segoe UI",Inter,system-ui,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  display:flex;justify-content:center;align-items:center;
+  padding:20px;
+  overflow-x:hidden;
+}
+.blob{position:fixed;border-radius:50%;filter:blur(90px);opacity:.55;z-index:0;animation:float 14s ease-in-out infinite}
+.b1{width:380px;height:380px;background:#1d6fff;top:-120px;left:-100px}
+.b2{width:340px;height:340px;background:#8b5cf6;bottom:-120px;right:-80px;animation-delay:-5s}
+.b3{width:240px;height:240px;background:#06b6d4;top:50%;left:60%;animation-delay:-9s;opacity:.3}
+@keyframes float{50%{transform:translate(40px,-40px) scale(1.15)}}
+
+.app{
+  position:relative;z-index:1;
+  width:100%;max-width:470px;
+  background:var(--panel);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  border:1px solid var(--line);
+  border-radius:28px;
+  padding:26px;
+  box-shadow:0 25px 80px rgba(0,0,0,.55);
+  animation:pop .6s ease;
+}
+@keyframes pop{from{opacity:0;transform:translateY(25px) scale(.97)}}
+
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{
+  font-size:25px;font-weight:800;letter-spacing:1.5px;
+  background:linear-gradient(90deg,#5ec1ff,#a78bfa);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.sub{color:var(--muted);font-size:11px;letter-spacing:2px;margin-top:4px}
+.avatar{
+  width:44px;height:44px;border-radius:50%;
+  background:linear-gradient(135deg,var(--blue),var(--violet));
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:18px;
+}
+.avatar.admin{background:linear-gradient(135deg,#f59e0b,#ef4444)}
+h2{margin:26px 0 6px;font-size:24px}
+h3{margin:22px 0 8px;font-size:15px;color:var(--muted);font-weight:600}
+.hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+
+.field{position:relative}
+input{
+  width:100%;padding:15px 16px;margin:6px 0;
+  border-radius:14px;border:1px solid var(--line);
+  background:rgba(0,0,0,.28);color:var(--text);
+  font-size:15px;outline:none;transition:.2s;
+}
+input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(58,160,255,.2)}
+input::placeholder{color:#5f7596}
+.eye{
+  position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  width:auto;margin:0;padding:6px 8px;background:none;font-size:16px;box-shadow:none;
+}
+
+button{
+  width:100%;padding:15px;margin-top:10px;
+  border:0;border-radius:14px;
+  background:linear-gradient(135deg,var(--blue),var(--violet));
+  color:#fff;font-weight:700;font-size:15px;cursor:pointer;
+  transition:.2s;box-shadow:0 8px 24px rgba(58,160,255,.3);
+}
+button:hover{transform:translateY(-2px);filter:brightness(1.1)}
+button:active{transform:translateY(0) scale(.98)}
+.secondary{background:rgba(255,255,255,.09);box-shadow:none;border:1px solid var(--line)}
+.danger{background:rgba(251,113,133,.15);color:var(--red);box-shadow:none;border:1px solid rgba(251,113,133,.35)}
+.hidden{display:none!important}
+
+.card{
+  position:relative;overflow:hidden;
+  margin:22px 0 14px;padding:22px;border-radius:22px;
+  background:linear-gradient(135deg,#1b6dff 0%,#7c3aed 60%,#c026d3 100%);
+  box-shadow:0 18px 40px rgba(80,70,255,.4);
+  min-height:190px;
+}
+.card::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;right:-90px;top:-90px;background:rgba(255,255,255,.14)}
+.card::before{content:"";position:absolute;width:200px;height:200px;border-radius:50%;left:-80px;bottom:-110px;background:rgba(255,255,255,.1)}
+.card>*{position:relative;z-index:1}
+.chip{width:42px;height:30px;border-radius:7px;background:linear-gradient(135deg,#fde68a,#d4a72c);margin-bottom:14px}
+.lbl{font-size:11px;letter-spacing:2px;opacity:.8}
+.balance{font-size:34px;font-weight:800;margin:4px 0 14px}
+.cardnum{letter-spacing:3px;font-size:15px;opacity:.95}
+.cardrow{display:flex;justify-content:space-between;align-items:flex-end;margin-top:8px;font-size:12px;opacity:.9}
+
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.stat{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.stat small{color:var(--muted);font-size:11px;display:block}
+.stat b{font-size:16px}
+.up b{color:var(--green)}
+.down b{color:var(--red)}
+.gold b{color:var(--gold)}
+
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:20px 0 4px;background:rgba(0,0,0,.25);padding:5px;border-radius:16px}
+.tab{margin:0;padding:11px 4px;font-size:13px;background:none;box-shadow:none;color:var(--muted);border-radius:12px}
+.tab:hover{transform:none;color:#fff}
+.tab.active{background:rgba(255,255,255,.12);color:#fff}
+
+#history,#mhistory{max-height:290px;overflow:auto;margin-top:6px;padding-right:4px}
+.item{
+  display:flex;align-items:center;gap:12px;
+  padding:12px;margin-bottom:8px;border-radius:16px;
+  background:rgba(0,0,0,.2);border:1px solid var(--line);
+  animation:pop .35s ease;
+}
+.ico{width:38px;height:38px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;font-size:17px}
+.ico.plus{background:rgba(52,211,153,.15);color:var(--green)}
+.ico.minus{background:rgba(251,113,133,.15);color:var(--red)}
+.info{flex:1;min-width:0}
+.info b{display:block;font-size:14px}
+.info small{color:var(--muted);font-size:11px}
+.sum{font-weight:700;font-size:14px;white-space:nowrap}
+.sum.plus{color:var(--green)}
+.sum.minus{color:var(--red)}
+.empty{text-align:center;color:var(--muted);padding:26px 0;font-size:14px}
+
+.box{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:16px}
+.box h3{margin:0 0 6px}
+#accounts{margin-top:8px}
+.acc{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;animation:pop .35s ease}
+.acc-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.acc-name{font-weight:700;font-size:16px;word-break:break-all}
+.acc-pass{color:var(--muted);font-size:12px;margin-top:2px}
+.acc-bal{font-weight:800;color:var(--gold);white-space:nowrap}
+.row{display:grid;gap:6px;margin-top:8px}
+.row.three{grid-template-columns:repeat(3,1fr)}
+.mini{margin:0;padding:11px 6px;font-size:13px;border-radius:12px;box-shadow:none}
+.mini.plus{background:rgba(52,211,153,.18);color:var(--green);border:1px solid rgba(52,211,153,.35)}
+.mini.minus{background:rgba(251,113,133,.15);color:var(--red);border:1px solid rgba(251,113,133,.35)}
+.mini.eq{background:rgba(58,160,255,.18);color:#7cc2ff;border:1px solid rgba(58,160,255,.35)}
+.mini.neutral{background:rgba(255,255,255,.08);color:var(--text);border:1px solid var(--line)}
+.acc input{margin:0}
+
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{width:100%;max-width:400px;background:#101a2e;border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 25px 80px rgba(0,0,0,.6);animation:pop .3s ease}
+.modal h3{margin:0 0 12px;color:var(--text);font-size:18px}
+.modal p{color:var(--muted);font-size:14px;margin:0 0 10px}
+.mbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+#toasts{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:8px;width:92%;max-width:400px}
+.toast{padding:14px 18px;border-radius:16px;font-size:14px;font-weight:600;background:rgba(17,29,49,.97);border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.5);animation:drop .35s ease}
+.toast.ok{border-left:4px solid var(--green)}
+.toast.err{border-left:4px solid var(--red)}
+@keyframes drop{from{opacity:0;transform:translateY(-16px)}}
+.foot{text-align:center;color:#5f7596;font-size:11px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div id="toasts"></div>
+
+<div class="app">
+  <div class="top">
+    <div>
+      <div class="logo">NEXUS BANK</div>
+      <div class="sub">CLASS BANKING SYSTEM · V3.0</div>
+    </div>
+    <div class="avatar hidden" id="avatar">A</div>
+  </div>
+
+  <!-- ВХОД -->
+  <section id="auth">
+    <h2>Вход в банк 🔐</h2>
+    <p class="hint">Логин и пароль выдаёт администратор.</p>
+    <input id="username" placeholder="Логин" autocomplete="off">
+    <div class="field">
+      <input id="password" type="password" placeholder="Пароль">
+      <button class="eye" type="button" onclick="togglePass()">👁</button>
+    </div>
+    <button onclick="login()">Войти</button>
+  </section>
+
+  <!-- УЧЕНИК -->
+  <section id="bank" class="hidden">
+    <h2>Привет, <span id="owner"></span>!</h2>
+
+    <div class="card">
+      <div class="chip"></div>
+      <div class="lbl">ДОСТУПНЫЙ БАЛАНС</div>
+      <div class="balance" id="balance">0 сум</div>
+      <div class="cardnum" id="cardnum">•••• •••• •••• ••••</div>
+      <div class="cardrow"><span id="cardowner"></span><span>NEXUS CLASS</span></div>
+    </div>
+
+    <div class="stats" style="margin-top:0">
+      <div class="stat up"><small>ДОХОДЫ</small><b id="income">0</b></div>
+      <div class="stat down"><small>РАСХОДЫ</small><b id="expense">0</b></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="send">📤 Перевод</button>
+      <button class="tab" data-tab="hist">🧾 История</button>
+    </div>
+
+    <div id="tab-send">
+      <h3>Перевод ученику</h3>
+      <input id="recipient" list="people" placeholder="Логин получателя" autocomplete="off">
+      <datalist id="people"></datalist>
+      <input id="amount2" type="number" min="1" placeholder="Сумма перевода">
+      <button onclick="transfer()">Перевести деньги 🚀</button>
+    </div>
+
+    <div id="tab-hist" class="hidden">
+      <h3>История операций</h3>
+      <div id="history"></div>
+    </div>
+
+    <button class="danger" onclick="logout()">Выйти</button>
+  </section>
+
+  <!-- АДМИН -->
+  <section id="admin" class="hidden">
+    <h2>Админ-панель 🛠</h2>
+    <p class="hint">Здесь ты создаёшь счета и управляешь деньгами учеников.</p>
+
+    <div class="stats">
+      <div class="stat gold"><small>УЧЕНИКОВ</small><b id="a-count">0</b></div>
+      <div class="stat gold"><small>ВСЕГО ДЕНЕГ</small><b id="a-total">0</b></div>
+    </div>
+
+    <div class="box">
+      <h3>➕ Новый счёт ученика</h3>
+      <input id="n-name" placeholder="Логин ученика" autocomplete="off">
+      <input id="n-pass" placeholder="Пароль ученика (минимум 4 символа)" autocomplete="off">
+      <input id="n-bal" type="number" min="0" placeholder="Сколько денег (в сумах)">
+      <button onclick="adminCreate()">Создать счёт</button>
+    </div>
+
+    <h3>Все счета</h3>
+    <div id="accounts"></div>
+
+    <button class="danger" onclick="logout()">Выйти</button>
+  </section>
+
+  <div class="foot">Учебный проект · деньги ненастоящие</div>
+</div>
+
+<div id="overlay" class="hidden"><div class="modal" id="modal"></div></div>
+
+<script>
+/* если браузер запрещает хранилище — работаем в памяти */
+try {
+  localStorage.setItem("_t", "1"); localStorage.removeItem("_t");
+  sessionStorage.setItem("_t", "1"); sessionStorage.removeItem("_t");
+} catch (e) {
+  const mem = () => { const d = {}; return {
+    getItem: k => (k in d ? d[k] : null),
+    setItem: (k, v) => { d[k] = String(v); },
+    removeItem: k => { delete d[k]; } }; };
+  try { Object.defineProperty(window, "localStorage", { value: mem(), configurable: true }); } catch (_) {}
+  try { Object.defineProperty(window, "sessionStorage", { value: mem(), configurable: true }); } catch (_) {}
+}
+
+/* ===== ТВОЙ ЛОГИН И ПАРОЛЬ АДМИНА — ПОМЕНЯЙ ИХ! ===== */
+const ADMIN_LOGIN = "admin";
+const ADMIN_PASS  = "12345";
+/* ================================================== */
+
+const $ = id => document.getElementById(id);
+const KEY = "nexus_users_v3";
+let users = {};
+try { users = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { users = {}; }
+let session = sessionStorage.getItem("nexus_session"); // "__admin__" или имя ученика
+
+const has = n => Object.prototype.hasOwnProperty.call(users, n);
+const fmt = n => n.toLocaleString("ru-RU") + " сум";
+const save = () => localStorage.setItem(KEY, JSON.stringify(users));
+const PLUS = ["deposit", "in", "bonus"];
+
+function toast(text, type = "ok") {
+  const t = document.createElement("div");
+  t.className = "toast " + type;
+  t.textContent = text;
+  $("toasts").appendChild(t);
+  setTimeout(() => { t.style.opacity = "0"; t.style.transition = ".4s"; }, 2600);
+  setTimeout(() => t.remove(), 3100);
+}
+
+function togglePass() {
+  const p = $("password");
+  p.type = p.type === "password" ? "text" : "password";
+}
+
+function genCard() {
+  let s = "";
+  for (let i = 0; i < 16; i++) s += Math.floor(Math.random() * 10);
+  return s;
+}
+
+/* ---------- окно ---------- */
+function openModal(title, bodyNodes, buttons) {
+  const m = $("modal");
+  m.innerHTML = "";
+  const h = document.createElement("h3");
+  h.textContent = title;
+  m.appendChild(h);
+  bodyNodes.forEach(n => m.appendChild(n));
+  const row = document.createElement("div");
+  row.className = "mbtns";
+  buttons.forEach(b => {
+    const btn = document.createElement("button");
+    btn.textContent = b.text;
+    if (b.cls) btn.className = b.cls;
+    btn.onclick = () => { if (!b.fn || b.fn() !== false) closeModal(); };
+    row.appendChild(btn);
+  });
+  m.appendChild(row);
+  $("overlay").classList.remove("hidden");
+}
+function closeModal() { $("overlay").classList.add("hidden"); }
+$("overlay").addEventListener("click", e => { if (e.target === $("overlay")) closeModal(); });
+
+function pText(text) { const p = document.createElement("p"); p.textContent = text; return p; }
+
+/* ---------- вход / выход ---------- */
+function login() {
+  const name = $("username").value.trim();
+  const pass = $("password").value;
+
+  if (name === ADMIN_LOGIN && pass === ADMIN_PASS) {
+    session = "__admin__";
+  } else if (has(name) && users[name].password === pass) {
+    session = name;
+  } else {
+    return toast("Неверный логин или пароль", "err");
+  }
+  sessionStorage.setItem("nexus_session", session);
+  $("username").value = "";
+  $("password").value = "";
+  render();
+  toast(session === "__admin__" ? "Добро пожаловать, администратор!" : "С возвращением, " + session + "!");
+}
+
+function logout() {
+  session = null;
+  sessionStorage.removeItem("nexus_session");
+  render();
+  toast("Ты вышел из банка");
+}
+
+function render() {
+  $("auth").classList.add("hidden");
+  $("bank").classList.add("hidden");
+  $("admin").classList.add("hidden");
+  const av = $("avatar");
+  av.classList.add("hidden");
+  av.classList.remove("admin");
+
+  if (session === "__admin__") {
+    $("admin").classList.remove("hidden");
+    av.classList.remove("hidden");
+    av.classList.add("admin");
+    av.textContent = "A";
+    renderAdmin();
+  } else if (session && has(session)) {
+    $("bank").classList.remove("hidden");
+    av.classList.remove("hidden");
+    av.textContent = session[0].toUpperCase();
+    switchTab("send");
+    renderStudent();
+  } else {
+    session = null;
+    sessionStorage.removeItem("nexus_session");
+    $("auth").classList.remove("hidden");
+  }
+}
+
+/* ---------- история ---------- */
+function drawHistory(box, list) {
+  box.innerHTML = "";
+  if (!list.length) {
+    box.innerHTML = '<div class="empty">Операций пока нет</div>';
+    return;
+  }
+  const icons = { deposit: "⬆", withdraw: "⬇", out: "➜", in: "⬅", bonus: "🎁" };
+  list.slice().reverse().forEach(h => {
+    const plus = PLUS.includes(h.type);
+    const row = document.createElement("div");
+    row.className = "item";
+
+    const ico = document.createElement("div");
+    ico.className = "ico " + (plus ? "plus" : "minus");
+    ico.textContent = icons[h.type] || "•";
+
+    const info = document.createElement("div");
+    info.className = "info";
+    const b = document.createElement("b");
+    b.textContent = h.text;
+    const s = document.createElement("small");
+    s.textContent = new Date(h.ts).toLocaleString("ru-RU");
+    info.append(b, s);
+
+    const sum = document.createElement("div");
+    sum.className = "sum " + (plus ? "plus" : "minus");
+    sum.textContent = (plus ? "+" : "−") + h.amount.toLocaleString("ru-RU");
+
+    row.append(ico, info, sum);
+    box.appendChild(row);
+  });
+}
+
+function log(user, type, amount, text) {
+  users[user].history.push({ type, amount, text, ts: Date.now() });
+}
+
+/* ---------- ученик ---------- */
+function renderStudent() {
+  const u = users[session];
+  $("owner").textContent = session;
+  $("cardowner").textContent = session.toUpperCase();
+  $("balance").textContent = fmt(u.balance);
+  $("cardnum").textContent = "•••• •••• •••• " + u.card.slice(-4);
+
+  let inc = 0, exp = 0;
+  u.history.forEach(h => { if (PLUS.includes(h.type)) inc += h.amount; else exp += h.amount; });
+  $("income").textContent = "+" + fmt(inc);
+  $("expense").textContent = "−" + fmt(exp);
+
+  $("people").innerHTML = "";
+  Object.keys(users).filter(n => n !== session).forEach(n => {
+    const o = document.createElement("option");
+    o.value = n;
+    $("people").appendChild(o);
+  });
+
+  drawHistory($("history"), u.history);
+}
+
+function switchTab(t) {
+  ["send", "hist"].forEach(x => $("tab-" + x).classList.toggle("hidden", x !== t));
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+}
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+
+function parseAmount(raw, allowZero) {
+  const n = Number(raw);
+  if (raw === "" || !Number.isSafeInteger(n) || n < 0 || n > 1e12 || (!allowZero && n === 0)) return null;
+  return n;
+}
+
+function transfer() {
+  const to = $("recipient").value.trim();
+  const n = parseAmount($("amount2").value, false);
+  if (n === null) return toast("Введи целую положительную сумму", "err");
+  if (!has(to)) return toast("Получатель не найден", "err");
+  if (to === session) return toast("Нельзя переводить самому себе", "err");
+  if (n > users[session].balance) return toast("Недостаточно средств!", "err");
+
+  users[session].balance -= n;
+  users[to].balance += n;
+  log(session, "out", n, "Перевод → " + to);
+  log(to, "in", n, "Перевод от " + session);
+  save(); renderStudent();
+  $("amount2").value = "";
+  $("recipient").value = "";
+  toast("Перевод выполнен ✅ " + fmt(n) + " → " + to);
+}
+
+/* ---------- админ ---------- */
+function miniBtn(text, cls, fn) {
+  const b = document.createElement("button");
+  b.className = "mini " + cls;
+  b.textContent = text;
+  b.onclick = fn;
+  return b;
+}
+
+function renderAdmin() {
+  const names = Object.keys(users).sort((a, b) => a.localeCompare(b, "ru"));
+  let total = 0;
+  names.forEach(n => total += users[n].balance);
+  $("a-count").textContent = names.length;
+  $("a-total").textContent = fmt(total);
+
+  const box = $("accounts");
+  box.innerHTML = "";
+  if (!names.length) {
+    box.innerHTML = '<div class="empty">Пока нет ни одного счёта.<br>Создай первый выше 👆</div>';
+    return;
+  }
+
+  names.forEach(name => {
+    const u = users[name];
+    const acc = document.createElement("div");
+    acc.className = "acc";
+
+    const topRow = document.createElement("div");
+    topRow.className = "acc-top";
+    const left = document.createElement("div");
+    const nm = document.createElement("div");
+    nm.className = "acc-name";
+    nm.textContent = name;
+    const pw = document.createElement("div");
+    pw.className = "acc-pass";
+    pw.textContent = "Пароль: " + u.password;
+    left.append(nm, pw);
+    const bal = document.createElement("div");
+    bal.className = "acc-bal";
+    bal.textContent = fmt(u.balance);
+    topRow.append(left, bal);
+
+    const inp = document.createElement("input");
+    inp.type = "number";
+    inp.min = "0";
+    inp.placeholder = "Сумма";
+    inp.style.marginTop = "10px";
+
+    const r1 = document.createElement("div");
+    r1.className = "row three";
+    r1.append(
+      miniBtn("➕ Добавить", "plus", () => adminMoney(name, "+", inp)),
+      miniBtn("➖ Снять", "minus", () => adminMoney(name, "-", inp)),
+      miniBtn("＝ Поставить", "eq", () => adminMoney(name, "=", inp))
+    );
+
+    const r2 = document.createElement("div");
+    r2.className = "row three";
+    r2.append(
+      miniBtn("🔑 Пароль", "neutral", () => adminPass(name)),
+      miniBtn("🧾 История", "neutral", () => adminHistory(name)),
+      miniBtn("🗑 Удалить", "minus", () => adminDelete(name))
+    );
+
+    acc.append(topRow, inp, r1, r2);
+    box.appendChild(acc);
+  });
+}
+
+function adminCreate() {
+  const name = $("n-name").value.trim();
+  const pass = $("n-pass").value.trim();
+  const balRaw = $("n-bal").value;
+  const bal = balRaw === "" ? 0 : parseAmount(balRaw, true);
+
+  if (!name) return toast("Введи логин ученика", "err");
+  if (name === ADMIN_LOGIN || name === "__admin__" || name === "__proto__") return toast("Этот логин занят", "err");
+  if (has(name)) return toast("Такой логин уже есть", "err");
+  if (pass.length < 4) return toast("Пароль — минимум 4 символа", "err");
+  if (bal === null) return toast("Сумма должна быть целым числом", "err");
+
+  users[name] = { password: pass, balance: bal, card: genCard(), history: [] };
+  log(name, "bonus", bal, bal > 0 ? "Счёт открыт администратором" : "Счёт открыт");
+  save();
+  $("n-name").value = "";
+  $("n-pass").value = "";
+  $("n-bal").value = "";
+  renderAdmin();
+  toast("Счёт создан ✅ Логин: " + name + " · Пароль: " + pass);
+}
+
+function adminMoney(name, mode, inp) {
+  const n = parseAmount(inp.value, mode === "=");
+  if (n === null) return toast("Введи целую сумму", "err");
+  const u = users[name];
+
+  if (mode === "+") {
+    u.balance += n;
+    log(name, "bonus", n, "Начислено администратором");
+  } else if (mode === "-") {
+    if (n > u.balance) return toast("У ученика меньше денег, чем ты хочешь снять", "err");
+    u.balance -= n;
+    log(name, "withdraw", n, "Снято администратором");
+  } else {
+    const diff = n - u.balance;
+    if (diff === 0) return toast("Уже столько и есть");
+    u.balance = n;
+    if (diff > 0) log(name, "bonus", diff, "Баланс изменён администратором");
+    else log(name, "withdraw", -diff, "Баланс изменён администратором");
+  }
+  save(); renderAdmin();
+  toast("Готово ✅ " + name + ": " + fmt(u.balance));
+}
+
+function adminPass(name) {
+  const inp = document.createElement("input");
+  inp.placeholder = "Новый пароль (минимум 4 символа)";
+  openModal("Новый пароль для " + name, [inp], [
+    { text: "Отмена", cls: "secondary" },
+    { text: "Сохранить", fn: () => {
+        const p = inp.value.trim();
+        if (p.length < 4) { toast("Минимум 4 символа", "err"); return false; }
+        users[name].password = p;
+        save(); renderAdmin();
+        toast("Пароль изменён ✅");
+    } }
+  ]);
+  setTimeout(() => inp.focus(), 50);
+}
+
+function adminHistory(name) {
+  const box = document.createElement("div");
+  box.id = "mhistory";
+  drawHistory(box, users[name].history);
+  openModal("История: " + name, [box], [{ text: "Закрыть", cls: "secondary" }]);
+  $("modal").querySelector(".mbtns").style.gridTemplateColumns = "1fr";
+}
+
+function adminDelete(name) {
+  openModal("Удалить счёт?", [pText("Счёт «" + name + "» и вся его история будут удалены. Это нельзя отменить.")], [
+    { text: "Отмена", cls: "secondary" },
+    { text: "Удалить", cls: "danger", fn: () => {
+        delete users[name];
+        save(); renderAdmin();
+        toast("Счёт удалён");
+    } }
+  ]);
+}
+
+/* ---------- старт ---------- */
+[$("username"), $("password")].forEach(el =>
+  el.addEventListener("keydown", e => { if (e.key === "Enter") login(); })
+);
+render();
+</script>
+</body>
+</html>
