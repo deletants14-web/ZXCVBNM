@@ -156,6 +156,18 @@ button:active{transform:translateY(0) scale(.98)}
 .mini.neutral{background:rgba(255,255,255,.08);color:var(--text);border:1px solid var(--line)}
 .acc input{margin:0}
 
+/* казино и магазин */
+.game{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px}
+.game h3{margin:0 0 4px;color:var(--text)}
+.reels{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.reel{width:70px;height:80px;display:flex;align-items:center;justify-content:center;font-size:42px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:14px}
+.res{text-align:center;font-weight:700;min-height:22px;margin-top:10px;font-size:14px}
+.shopitem{display:flex;gap:12px;align-items:center;background:rgba(0,0,0,.22);border:1px solid var(--gold);border-radius:18px;padding:14px;margin-top:12px}
+.shopitem .big{font-size:34px}
+.shopitem .info small{display:block;margin:2px 0 6px}
+.shopitem .price{color:var(--gold);font-weight:800;font-size:14px}
+.shopitem button{width:auto;margin:0;padding:10px 14px;font-size:13px}
+
 #overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px}
 .modal{width:100%;max-width:400px;background:#101a2e;border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 25px 80px rgba(0,0,0,.6);animation:pop .3s ease}
 .modal h3{margin:0 0 12px;color:var(--text);font-size:18px}
@@ -168,6 +180,16 @@ button:active{transform:translateY(0) scale(.98)}
 .toast.err{border-left:4px solid var(--red)}
 @keyframes drop{from{opacity:0;transform:translateY(-16px)}}
 .foot{text-align:center;color:#5f7596;font-size:11px;margin-top:20px}
+
+.wheelbox{position:relative;width:250px;height:250px;margin:18px auto 10px}
+.wheel{width:100%;height:100%;border-radius:50%;border:4px solid var(--gold);position:relative;transition:transform 4s cubic-bezier(.12,.7,.1,1);box-shadow:0 0 30px rgba(251,191,36,.3)}
+.wl{position:absolute;inset:0;text-align:center;font-weight:800;font-size:13px;padding-top:10px;color:#fff}
+.ptr{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:26px;z-index:2}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chips button{width:auto;flex:1;margin:0;padding:8px 6px;font-size:12px;box-shadow:none}
+.chests{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chest{font-size:34px;padding:14px 0;margin:0}
+.dice{font-size:46px;text-align:center;letter-spacing:8px;margin:8px 0}
 </style>
 </head>
 <body>
@@ -178,7 +200,7 @@ button:active{transform:translateY(0) scale(.98)}
   <div class="top">
     <div>
       <div class="logo">NEXUS BANK</div>
-      <div class="sub">CLASS BANKING SYSTEM · V3.0</div>
+      <div class="sub">CLASS BANKING SYSTEM · V5.0</div>
     </div>
     <div class="avatar hidden" id="avatar">A</div>
   </div>
@@ -215,6 +237,8 @@ button:active{transform:translateY(0) scale(.98)}
     <div class="tabs">
       <button class="tab active" data-tab="send">📤 Перевод</button>
       <button class="tab" data-tab="hist">🧾 История</button>
+      <button class="tab" data-tab="casino">🎰 Казино</button>
+      <button class="tab" data-tab="shop">🛍 Магазин</button>
     </div>
 
     <div id="tab-send">
@@ -228,6 +252,72 @@ button:active{transform:translateY(0) scale(.98)}
     <div id="tab-hist" class="hidden">
       <h3>История операций</h3>
       <div id="history"></div>
+    </div>
+
+    <div id="tab-casino" class="hidden">
+      <div class="game">
+        <h3>💰 Твоя ставка</h3>
+        <input id="bet" type="number" min="1" placeholder="Ставка">
+        <div class="chips" id="chips"></div>
+        <p class="hint" id="betmax" style="margin:8px 0 0"></p>
+      </div>
+
+      <div class="game">
+        <h3>🎡 Колесо фортуны</h3>
+        <p class="hint">Крути колесо: от x0 (проигрыш) до x5. Стрелка покажет приз.</p>
+        <div class="wheelbox"><div class="ptr">🔻</div><div class="wheel" id="wheel"></div></div>
+        <button id="w-go">Крутить колесо 🎡</button>
+        <div class="res" id="w-res"></div>
+      </div>
+
+      <div class="game">
+        <h3>🎰 Слоты</h3>
+        <p class="hint">Три одинаковых — x10, три семёрки — x20, две одинаковых — ставка возвращается.</p>
+        <div class="reels">
+          <div class="reel" id="r0">🍒</div><div class="reel" id="r1">🍋</div><div class="reel" id="r2">🔔</div>
+        </div>
+        <button id="s-go">Крутить 🎲</button>
+        <div class="res" id="s-res"></div>
+      </div>
+
+      <div class="game">
+        <h3>🎲 Кости</h3>
+        <p class="hint">Бросаем две кости. Угадай: меньше 7 или больше 7 — x2.3, ровно 7 — x5.5.</p>
+        <div class="dice" id="dice">⚀ ⚀</div>
+        <div class="row three">
+          <button class="mini eq" data-d="lo">⬇ Меньше 7</button>
+          <button class="mini plus" data-d="se">🎯 Ровно 7</button>
+          <button class="mini eq" data-d="hi">⬆ Больше 7</button>
+        </div>
+        <div class="res" id="d-res"></div>
+      </div>
+
+      <div class="game">
+        <h3>🎁 Три коробки</h3>
+        <p class="hint">В одной коробке приз x2.8, в двух пусто. Выбери одну.</p>
+        <div class="chests">
+          <button class="mini neutral chest" data-k="0">🎁</button>
+          <button class="mini neutral chest" data-k="1">🎁</button>
+          <button class="mini neutral chest" data-k="2">🎁</button>
+        </div>
+        <div class="res" id="k-res"></div>
+      </div>
+
+      <div class="game">
+        <h3>🪙 Орёл или решка</h3>
+        <p class="hint">Угадал — получаешь ставку x2. Не угадал — ставка сгорает.</p>
+        <div class="row" style="grid-template-columns:1fr 1fr">
+          <button class="mini eq" id="c-o">🦅 Орёл</button>
+          <button class="mini eq" id="c-p">🔢 Решка</button>
+        </div>
+        <div class="res" id="c-res"></div>
+      </div>
+    </div>
+
+    <div id="tab-shop" class="hidden">
+      <h3>🛍 Магазин Мехмеда</h3>
+      <p class="hint">Тратишь игровые деньги — получаешь награду.</p>
+      <div id="shoplist"></div>
     </div>
 
     <button class="danger" onclick="logout()">Выйти</button>
@@ -280,6 +370,15 @@ try {
 const ADMIN_LOGIN = "admin";
 const ADMIN_PASS  = "12345";
 /* ================================================== */
+
+/* ===== НАСТРОЙКИ КАЗИНО И МАГАЗИНА ===== */
+const MAX_BET = 500000;     // максимальная ставка
+const OWNER = "Мехмеда";    // имя в магазине
+const SHOP = [              // товары — можно добавлять свои
+  { icon: "💵", title: "1 000 сум в реальной жизни",
+    desc: "Мехмед отдаст тебе 1 000 сум по-настоящему", price: 2000000 }
+];
+/* ======================================= */
 
 const $ = id => document.getElementById(id);
 const KEY = "nexus_users_v3";
@@ -452,8 +551,9 @@ function renderStudent() {
 }
 
 function switchTab(t) {
-  ["send", "hist"].forEach(x => $("tab-" + x).classList.toggle("hidden", x !== t));
+  ["send", "hist", "casino", "shop"].forEach(x => $("tab-" + x).classList.toggle("hidden", x !== t));
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+  if (t === "shop") drawShop();
 }
 document.querySelectorAll(".tab").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
 
@@ -479,6 +579,188 @@ function transfer() {
   $("amount2").value = "";
   $("recipient").value = "";
   toast("Перевод выполнен ✅ " + fmt(n) + " → " + to);
+}
+
+/* ---------- казино ---------- */
+const rnd = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+let busy = false;
+$("bet").placeholder = "Ставка (макс. " + MAX_BET.toLocaleString("ru-RU") + ")";
+$("betmax").textContent = "Максимальная ставка: " + fmt(MAX_BET);
+[10000, 50000, 100000, MAX_BET].forEach(v => {
+  const b = document.createElement("button");
+  b.className = "secondary"; b.textContent = v.toLocaleString("ru-RU");
+  b.onclick = () => { $("bet").value = v; };
+  $("chips").appendChild(b);
+});
+(() => {
+  const b = document.createElement("button");
+  b.className = "secondary"; b.textContent = "Всё";
+  b.onclick = () => { $("bet").value = Math.min(users[session].balance, MAX_BET); };
+  $("chips").appendChild(b);
+})();
+
+function checkBet() {
+  if (busy) return null;
+  const n = parseAmount($("bet").value, false);
+  if (n === null) { toast("Введи целую положительную ставку", "err"); return null; }
+  if (n > MAX_BET) { toast("Максимальная ставка — " + fmt(MAX_BET), "err"); return null; }
+  if (n > users[session].balance) { toast("Недостаточно средств!", "err"); return null; }
+  return n;
+}
+/* считаем сразу и сохраняем, а на экране показываем после анимации */
+function payout(n, mult, text, delay) {
+  const profit = Math.floor(n * mult) - n;
+  const u = users[session];
+  u.balance += profit;
+  if (profit > 0) log(session, "bonus", profit, text);
+  else if (profit < 0) log(session, "withdraw", -profit, text);
+  save();
+  const who = session;
+  setTimeout(() => { if (session === who && has(who)) renderStudent(); }, delay || 0);
+  return profit;
+}
+function show(id, text, ok) {
+  const e = $(id);
+  e.textContent = text;
+  e.style.color = ok === null ? "var(--muted)" : ok ? "var(--green)" : "var(--red)";
+}
+function report(id, profit, label) {
+  if (profit > 0) show(id, label + " +" + fmt(profit) + " 🎉", true);
+  else if (profit < 0) show(id, label + " −" + fmt(-profit), false);
+  else show(id, label + " — ставка вернулась", null);
+}
+
+/* орёл/решка */
+function coin(side) {
+  const n = checkBet(); if (n === null) return;
+  const win = rnd(100) < 47;
+  const res = win ? side : (side === "o" ? "p" : "o");
+  const name = res === "o" ? "🦅 Орёл" : "🔢 Решка";
+  const p = payout(n, win ? 2 : 0, win ? "Казино: монетка, выигрыш" : "Казино: монетка, проигрыш");
+  report("c-res", p, "Выпал " + name + ":");
+}
+$("c-o").onclick = () => coin("o");
+$("c-p").onclick = () => coin("p");
+
+/* слоты */
+const SYM = ["🍒", "🍋", "🔔", "💎", "7️⃣"];
+$("s-go").onclick = () => {
+  const n = checkBet(); if (n === null) return;
+  busy = true;
+  const fin = [rnd(5), rnd(5), rnd(5)];
+  const [a, b, c] = fin;
+  let mult = 0, text = "Казино: слоты, проигрыш", label = "Не повезло:";
+  if (a === b && b === c) { mult = a === 4 ? 20 : 10; text = "Казино: слоты x" + mult; label = "ДЖЕКПОТ x" + mult + "!"; }
+  else if (a === b || b === c || a === c) { mult = 1; text = "Казино: слоты, возврат"; label = "Две одинаковых:"; }
+  const p = payout(n, mult, text, 1200);
+  show("s-res", "", null);
+  let ticks = 0;
+  const timer = setInterval(() => {
+    ticks++;
+    for (let i = 0; i < 3; i++) $("r" + i).textContent = SYM[ticks < 8 + i * 4 ? rnd(5) : fin[i]];
+    if (ticks >= 16) { clearInterval(timer); report("s-res", p, label); busy = false; }
+  }, 70);
+};
+
+/* колесо фортуны */
+const WHEEL = [0, 2, 0, 0.5, 0, 3, 0, 1, 0, 5, 0, 0];
+(() => {
+  const w = $("wheel");
+  const stops = WHEEL.map((m, i) => {
+    const c = m === 0 ? "#2a3350" : m < 1 ? "#7c5a1a" : m === 1 ? "#1f6f8b" : m < 3 ? "#1f8f5f" : m < 5 ? "#8b5cf6" : "#d4a72c";
+    return c + " " + (i * 30) + "deg " + ((i + 1) * 30) + "deg";
+  });
+  w.style.background = "conic-gradient(" + stops.join(",") + ")";
+  WHEEL.forEach((m, i) => {
+    const l = document.createElement("div");
+    l.className = "wl";
+    l.style.transform = "rotate(" + (i * 30 + 15) + "deg)";
+    l.textContent = "x" + m;
+    w.appendChild(l);
+  });
+})();
+let rot = 0;
+$("w-go").onclick = () => {
+  const n = checkBet(); if (n === null) return;
+  busy = true;
+  const idx = rnd(WHEEL.length), mult = WHEEL[idx];
+  const p = payout(n, mult, "Казино: колесо x" + mult, 4300);
+  const a = idx * 30 + 15, cur = rot % 360;
+  rot += 1800 + (((360 - a - cur) % 360) + 360) % 360;
+  show("w-res", "", null);
+  $("wheel").style.transform = "rotate(" + rot + "deg)";
+  setTimeout(() => { report("w-res", p, "Выпало x" + mult + ":"); busy = false; }, 4200);
+};
+
+/* кости */
+const DIE = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+document.querySelectorAll("[data-d]").forEach(btn => btn.onclick = () => {
+  const n = checkBet(); if (n === null) return;
+  busy = true;
+  const d1 = rnd(6), d2 = rnd(6), sum = d1 + d2 + 2;
+  const pick = btn.dataset.d;
+  const res = sum < 7 ? "lo" : sum > 7 ? "hi" : "se";
+  const mult = pick !== res ? 0 : res === "se" ? 5.5 : 2.3;
+  const p = payout(n, mult, mult ? "Казино: кости, выигрыш" : "Казино: кости, проигрыш", 1000);
+  let t = 0;
+  const timer = setInterval(() => {
+    t++;
+    $("dice").textContent = t < 10 ? DIE[rnd(6)] + " " + DIE[rnd(6)] : DIE[d1] + " " + DIE[d2];
+    if (t >= 10) { clearInterval(timer); report("d-res", p, "Выпало " + sum + ":"); busy = false; }
+  }, 90);
+});
+
+/* три коробки */
+document.querySelectorAll("[data-k]").forEach(btn => btn.onclick = () => {
+  const n = checkBet(); if (n === null) return;
+  busy = true;
+  const win = rnd(3), pick = Number(btn.dataset.k);
+  const p = payout(n, pick === win ? 2.8 : 0, pick === win ? "Казино: коробки, выигрыш" : "Казино: коробки, проигрыш", 800);
+  const boxes = document.querySelectorAll("[data-k]");
+  boxes.forEach((b, i) => b.textContent = i === win ? "💰" : "💨");
+  report("k-res", p, pick === win ? "Угадал!" : "Пусто!");
+  setTimeout(() => { boxes.forEach(b => b.textContent = "🎁"); busy = false; }, 1500);
+});
+
+/* ---------- магазин ---------- */
+function drawShop() {
+  const box = $("shoplist");
+  box.innerHTML = "";
+  SHOP.forEach(it => {
+    const row = document.createElement("div");
+    row.className = "shopitem";
+    const ic = document.createElement("div");
+    ic.className = "big"; ic.textContent = it.icon;
+    const info = document.createElement("div");
+    info.className = "info";
+    const t = document.createElement("b"); t.textContent = it.title;
+    const d = document.createElement("small"); d.textContent = it.desc;
+    const p = document.createElement("div"); p.className = "price"; p.textContent = fmt(it.price);
+    info.append(t, d, p);
+    const btn = document.createElement("button");
+    btn.textContent = "Купить";
+    btn.onclick = () => buy(it);
+    row.append(ic, info, btn);
+    box.appendChild(row);
+  });
+}
+function buy(it) {
+  if (users[session].balance < it.price)
+    return toast("Не хватает " + fmt(it.price - users[session].balance), "err");
+  openModal("Купить?", [pText(it.title + " за " + fmt(it.price) + ". Деньги спишутся сразу.")], [
+    { text: "Отмена", cls: "secondary" },
+    { text: "Купить", fn: () => {
+        const u = users[session];
+        if (u.balance < it.price) { toast("Недостаточно средств!", "err"); return; }
+        u.balance -= it.price;
+        log(session, "withdraw", it.price, "Магазин " + OWNER + ": " + it.title);
+        save(); renderStudent(); drawShop();
+        openModal("Покупка совершена ✅",
+          [pText("Покажи этот экран Мехмеду, чтобы получить награду: " + it.title + ". Дата: " + new Date().toLocaleString("ru-RU") + ". Ученик: " + session)],
+          [{ text: "Закрыть", cls: "secondary" }]);
+        $("modal").querySelector(".mbtns").style.gridTemplateColumns = "1fr";
+    } }
+  ]);
 }
 
 /* ---------- админ ---------- */
