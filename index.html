@@ -200,7 +200,7 @@ button:active{transform:translateY(0) scale(.98)}
   <div class="top">
     <div>
       <div class="logo">NEXUS BANK</div>
-      <div class="sub">CLASS BANKING SYSTEM · V5.0</div>
+      <div class="sub">CLASS BANKING SYSTEM · V6.0</div>
     </div>
     <div class="avatar hidden" id="avatar">A</div>
   </div>
@@ -371,6 +371,10 @@ const ADMIN_LOGIN = "admin";
 const ADMIN_PASS  = "12345";
 /* ================================================== */
 
+/* ===== АДРЕС ТВОЕЙ БАЗЫ ДАННЫХ FIREBASE ===== */
+const DB_URL = "https://banc-cd0e5-default-rtdb.firebaseio.com";
+/* ========================================== */
+
 /* ===== НАСТРОЙКИ КАЗИНО И МАГАЗИНА ===== */
 const MAX_BET = 500000;     // максимальная ставка
 const OWNER = "Мехмеда";    // имя в магазине
@@ -383,12 +387,61 @@ const SHOP = [              // товары — можно добавлять с
 const $ = id => document.getElementById(id);
 const KEY = "nexus_users_v3";
 let users = {};
-try { users = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { users = {}; }
+let localOld = {};
+try { localOld = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { localOld = {}; }
 let session = sessionStorage.getItem("nexus_session"); // "__admin__" или имя ученика
 
 const has = n => Object.prototype.hasOwnProperty.call(users, n);
 const fmt = n => n.toLocaleString("ru-RU") + " сум";
-const save = () => localStorage.setItem(KEY, JSON.stringify(users));
+const save = () => {}; // данные теперь хранятся в Firebase
+
+/* ---------- общая база данных (Firebase) ---------- */
+let q = Promise.resolve();
+let pending = 0;
+const enc = encodeURIComponent;
+function remote(method, path, body) {
+  pending++;
+  q = q
+    .then(() => fetch(DB_URL + path + ".json", { method, body: body === undefined ? undefined : JSON.stringify(body) }))
+    .then(r => { if (!r.ok) throw new Error(r.status); })
+    .catch(() => toast("Нет связи с базой данных", "err"))
+    .finally(() => { pending--; });
+}
+/* изменить баланс на сервере (атомарно) */
+function net(name, delta) {
+  if (delta !== 0) remote("PUT", "/users/" + enc(name) + "/balance", { ".sv": { "increment": delta } });
+}
+async function pull() {
+  const r = await fetch(DB_URL + "/users.json", { cache: "no-store" });
+  if (!r.ok) throw new Error(r.status);
+  const d = (await r.json()) || {};
+  const nu = {};
+  Object.keys(d).forEach(k => {
+    if (k === "__proto__") return;
+    const u = d[k] || {};
+    nu[k] = {
+      password: String(u.password == null ? "" : u.password),
+      balance: Number(u.balance) || 0,
+      card: u.card || "0000000000000000",
+      history: (u.history ? Object.values(u.history) : []).sort((a, b) => a.ts - b.ts)
+    };
+  });
+  return nu;
+}
+async function poll() {
+  if (!session || pending || busy || !$("overlay").classList.contains("hidden")) return;
+  try {
+    const nu = await pull();
+    if (pending) return;
+    if (JSON.stringify(nu) === JSON.stringify(users)) return;
+    users = nu;
+    if (session === "__admin__") {
+      const a = document.activeElement;
+      if (!(a && a.closest && a.closest("#accounts"))) renderAdmin();
+    } else if (has(session)) renderStudent();
+    else render();
+  } catch (e) {}
+}
 const PLUS = ["deposit", "in", "bonus"];
 
 function toast(text, type = "ok") {
@@ -437,9 +490,10 @@ $("overlay").addEventListener("click", e => { if (e.target === $("overlay")) clo
 function pText(text) { const p = document.createElement("p"); p.textContent = text; return p; }
 
 /* ---------- вход / выход ---------- */
-function login() {
+async function login() {
   const name = $("username").value.trim();
   const pass = $("password").value;
+  try { users = await pull(); } catch (e) { return toast("Нет связи с базой данных", "err"); }
 
   if (name === ADMIN_LOGIN && pass === ADMIN_PASS) {
     session = "__admin__";
@@ -524,7 +578,9 @@ function drawHistory(box, list) {
 }
 
 function log(user, type, amount, text) {
-  users[user].history.push({ type, amount, text, ts: Date.now() });
+  const e = { type, amount, text, ts: Date.now() };
+  users[user].history.push(e);
+  remote("POST", "/users/" + enc(user) + "/history", e);
 }
 
 /* ---------- ученик ---------- */
@@ -573,6 +629,7 @@ function transfer() {
 
   users[session].balance -= n;
   users[to].balance += n;
+  net(session, -n); net(to, n);
   log(session, "out", n, "Перевод → " + to);
   log(to, "in", n, "Перевод от " + session);
   save(); renderStudent();
@@ -612,6 +669,7 @@ function payout(n, mult, text, delay) {
   const profit = Math.floor(n * mult) - n;
   const u = users[session];
   u.balance += profit;
+  net(session, profit);
   if (profit > 0) log(session, "bonus", profit, text);
   else if (profit < 0) log(session, "withdraw", -profit, text);
   save();
@@ -753,6 +811,7 @@ function buy(it) {
         const u = users[session];
         if (u.balance < it.price) { toast("Недостаточно средств!", "err"); return; }
         u.balance -= it.price;
+        net(session, -it.price);
         log(session, "withdraw", it.price, "Магазин " + OWNER + ": " + it.title);
         save(); renderStudent(); drawShop();
         openModal("Покупка совершена ✅",
@@ -840,12 +899,14 @@ function adminCreate() {
   const bal = balRaw === "" ? 0 : parseAmount(balRaw, true);
 
   if (!name) return toast("Введи логин ученика", "err");
+  if (/[.$#\[\]\/]/.test(name)) return toast("В логине нельзя использовать . $ # [ ] /", "err");
   if (name === ADMIN_LOGIN || name === "__admin__" || name === "__proto__") return toast("Этот логин занят", "err");
   if (has(name)) return toast("Такой логин уже есть", "err");
   if (pass.length < 4) return toast("Пароль — минимум 4 символа", "err");
   if (bal === null) return toast("Сумма должна быть целым числом", "err");
 
   users[name] = { password: pass, balance: bal, card: genCard(), history: [] };
+  remote("PUT", "/users/" + enc(name), { password: pass, balance: bal, card: users[name].card });
   log(name, "bonus", bal, bal > 0 ? "Счёт открыт администратором" : "Счёт открыт");
   save();
   $("n-name").value = "";
@@ -862,15 +923,18 @@ function adminMoney(name, mode, inp) {
 
   if (mode === "+") {
     u.balance += n;
+    net(name, n);
     log(name, "bonus", n, "Начислено администратором");
   } else if (mode === "-") {
     if (n > u.balance) return toast("У ученика меньше денег, чем ты хочешь снять", "err");
     u.balance -= n;
+    net(name, -n);
     log(name, "withdraw", n, "Снято администратором");
   } else {
     const diff = n - u.balance;
     if (diff === 0) return toast("Уже столько и есть");
     u.balance = n;
+    net(name, diff);
     if (diff > 0) log(name, "bonus", diff, "Баланс изменён администратором");
     else log(name, "withdraw", -diff, "Баланс изменён администратором");
   }
@@ -887,6 +951,7 @@ function adminPass(name) {
         const p = inp.value.trim();
         if (p.length < 4) { toast("Минимум 4 символа", "err"); return false; }
         users[name].password = p;
+        remote("PUT", "/users/" + enc(name) + "/password", p);
         save(); renderAdmin();
         toast("Пароль изменён ✅");
     } }
@@ -907,6 +972,7 @@ function adminDelete(name) {
     { text: "Отмена", cls: "secondary" },
     { text: "Удалить", cls: "danger", fn: () => {
         delete users[name];
+        remote("DELETE", "/users/" + enc(name));
         save(); renderAdmin();
         toast("Счёт удалён");
     } }
@@ -917,7 +983,21 @@ function adminDelete(name) {
 [$("username"), $("password")].forEach(el =>
   el.addEventListener("keydown", e => { if (e.key === "Enter") login(); })
 );
-render();
+(async () => {
+  try {
+    let nu = await pull();
+    /* если база пустая, а в этом браузере остались старые счета — переносим их */
+    if (!Object.keys(nu).length && Object.keys(localOld).length) {
+      nu = localOld;
+      Object.keys(nu).forEach(k => remote("PUT", "/users/" + enc(k), nu[k]));
+    }
+    users = nu;
+  } catch (e) {
+    toast("Нет связи с базой данных", "err");
+  }
+  render();
+  setInterval(poll, 4000);
+})();
 </script>
 </body>
 </html>
