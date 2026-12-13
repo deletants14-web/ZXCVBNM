@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NEXUS BANK</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 <style>
 :root{
   --bg:#060b17;
@@ -90,6 +91,14 @@ button:hover{transform:translateY(-2px);filter:brightness(1.1)}
 button:active{transform:translateY(0) scale(.98)}
 .secondary{background:rgba(255,255,255,.09);box-shadow:none;border:1px solid var(--line)}
 .danger{background:rgba(251,113,133,.15);color:var(--red);box-shadow:none;border:1px solid rgba(251,113,133,.35)}
+.tab[data-tab="pvp"]{grid-column:1/-1}
+#cardnum{cursor:pointer}
+#pboard{display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1;border:2px solid var(--gold);border-radius:10px;overflow:hidden;margin:12px 0}
+.psq{display:flex;align-items:center;justify-content:center;font-size:clamp(22px,8vw,40px);line-height:1;cursor:pointer;user-select:none;position:relative}
+.psq.l{background:#dbe6f7;color:#222}.psq.d{background:#5d7fb8;color:#222}
+.psq.sel{outline:3px solid var(--gold);outline-offset:-3px}
+.psq.mv::after{content:"";width:28%;height:28%;border-radius:50%;background:rgba(251,191,36,.9);position:absolute}
+.pw{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}.pb{color:#0b1020}
 .hidden{display:none!important}
 
 .card{
@@ -200,7 +209,7 @@ button:active{transform:translateY(0) scale(.98)}
   <div class="top">
     <div>
       <div class="logo">NEXUS BANK</div>
-      <div class="sub">CLASS BANKING SYSTEM · V6.0</div>
+      <div class="sub">CLASS BANKING SYSTEM · V7.0</div>
     </div>
     <div class="avatar hidden" id="avatar">A</div>
   </div>
@@ -208,8 +217,9 @@ button:active{transform:translateY(0) scale(.98)}
   <!-- ВХОД -->
   <section id="auth">
     <h2>Вход в банк 🔐</h2>
-    <p class="hint">Логин и пароль выдаёт администратор.</p>
+    <p class="hint">Введи пароль и либо логин, либо номер карты — достаточно одного. Всё это выдаёт администратор.</p>
     <input id="username" placeholder="Логин" autocomplete="off">
+    <input id="cardin" inputmode="numeric" placeholder="Номер карты" autocomplete="off">
     <div class="field">
       <input id="password" type="password" placeholder="Пароль">
       <button class="eye" type="button" onclick="togglePass()">👁</button>
@@ -225,7 +235,7 @@ button:active{transform:translateY(0) scale(.98)}
       <div class="chip"></div>
       <div class="lbl">ДОСТУПНЫЙ БАЛАНС</div>
       <div class="balance" id="balance">0 сум</div>
-      <div class="cardnum" id="cardnum">•••• •••• •••• ••••</div>
+      <div class="cardnum" id="cardnum" title="Нажми, чтобы показать весь номер">•••• •••• •••• ••••</div>
       <div class="cardrow"><span id="cardowner"></span><span>NEXUS CLASS</span></div>
     </div>
 
@@ -239,6 +249,7 @@ button:active{transform:translateY(0) scale(.98)}
       <button class="tab" data-tab="hist">🧾 История</button>
       <button class="tab" data-tab="casino">🎰 Казино</button>
       <button class="tab" data-tab="shop">🛍 Магазин</button>
+      <button class="tab" data-tab="pvp">♟ Игры с друзьями</button>
     </div>
 
     <div id="tab-send">
@@ -320,6 +331,27 @@ button:active{transform:translateY(0) scale(.98)}
       <div id="shoplist"></div>
     </div>
 
+    <div id="tab-pvp" class="hidden">
+      <div id="pvp-start" class="game">
+        <h3>♟ Шахматы на деньги</h3>
+        <p class="hint">Вызови друга: оба вкладываете одинаковую ставку, победитель забирает всё. Ничья — ставки возвращаются. Играете за одним устройством, друг подтверждает вызов своим паролем.</p>
+        <input id="pvp-opp" placeholder="Логин соперника" autocomplete="off">
+        <input id="pvp-card" inputmode="numeric" placeholder="Номер карты соперника (16 цифр)" autocomplete="off">
+        <input id="pvp-bet" type="number" min="1" placeholder="Ставка с каждого">
+        <button onclick="startPvp()">Начать партию</button>
+        <div class="res" id="pvp-msg"></div>
+      </div>
+      <div id="pvp-game" class="game hidden">
+        <h3 id="pvp-title"></h3>
+        <p class="hint" id="pvp-turn" style="margin:0"></p>
+        <div id="pboard"></div>
+        <div class="row" style="grid-template-columns:1fr 1fr">
+          <button class="mini neutral" onclick="pvpResign()">🏳 Сдаться</button>
+          <button class="mini neutral" onclick="pvpDraw()">🤝 Ничья</button>
+        </div>
+      </div>
+    </div>
+
     <button class="danger" onclick="logout()">Выйти</button>
   </section>
 
@@ -371,12 +403,7 @@ const ADMIN_LOGIN = "admin";
 const ADMIN_PASS  = "12345";
 /* ================================================== */
 
-/* ===== АДРЕС ТВОЕЙ БАЗЫ ДАННЫХ FIREBASE ===== */
-const DB_URL = "https://banc-cd0e5-default-rtdb.firebaseio.com";
-/* ========================================== */
-
 /* ===== НАСТРОЙКИ КАЗИНО И МАГАЗИНА ===== */
-const MAX_BET = 500000;     // максимальная ставка
 const OWNER = "Мехмеда";    // имя в магазине
 const SHOP = [              // товары — можно добавлять свои
   { icon: "💵", title: "1 000 сум в реальной жизни",
@@ -387,61 +414,12 @@ const SHOP = [              // товары — можно добавлять с
 const $ = id => document.getElementById(id);
 const KEY = "nexus_users_v3";
 let users = {};
-let localOld = {};
-try { localOld = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { localOld = {}; }
+try { users = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { users = {}; }
 let session = sessionStorage.getItem("nexus_session"); // "__admin__" или имя ученика
 
 const has = n => Object.prototype.hasOwnProperty.call(users, n);
 const fmt = n => n.toLocaleString("ru-RU") + " сум";
-const save = () => {}; // данные теперь хранятся в Firebase
-
-/* ---------- общая база данных (Firebase) ---------- */
-let q = Promise.resolve();
-let pending = 0;
-const enc = encodeURIComponent;
-function remote(method, path, body) {
-  pending++;
-  q = q
-    .then(() => fetch(DB_URL + path + ".json", { method, body: body === undefined ? undefined : JSON.stringify(body) }))
-    .then(r => { if (!r.ok) throw new Error(r.status); })
-    .catch(() => toast("Нет связи с базой данных", "err"))
-    .finally(() => { pending--; });
-}
-/* изменить баланс на сервере (атомарно) */
-function net(name, delta) {
-  if (delta !== 0) remote("PUT", "/users/" + enc(name) + "/balance", { ".sv": { "increment": delta } });
-}
-async function pull() {
-  const r = await fetch(DB_URL + "/users.json", { cache: "no-store" });
-  if (!r.ok) throw new Error(r.status);
-  const d = (await r.json()) || {};
-  const nu = {};
-  Object.keys(d).forEach(k => {
-    if (k === "__proto__") return;
-    const u = d[k] || {};
-    nu[k] = {
-      password: String(u.password == null ? "" : u.password),
-      balance: Number(u.balance) || 0,
-      card: u.card || "0000000000000000",
-      history: (u.history ? Object.values(u.history) : []).sort((a, b) => a.ts - b.ts)
-    };
-  });
-  return nu;
-}
-async function poll() {
-  if (!session || pending || busy || !$("overlay").classList.contains("hidden")) return;
-  try {
-    const nu = await pull();
-    if (pending) return;
-    if (JSON.stringify(nu) === JSON.stringify(users)) return;
-    users = nu;
-    if (session === "__admin__") {
-      const a = document.activeElement;
-      if (!(a && a.closest && a.closest("#accounts"))) renderAdmin();
-    } else if (has(session)) renderStudent();
-    else render();
-  } catch (e) {}
-}
+const save = () => localStorage.setItem(KEY, JSON.stringify(users));
 const PLUS = ["deposit", "in", "bonus"];
 
 function toast(text, type = "ok") {
@@ -490,20 +468,24 @@ $("overlay").addEventListener("click", e => { if (e.target === $("overlay")) clo
 function pText(text) { const p = document.createElement("p"); p.textContent = text; return p; }
 
 /* ---------- вход / выход ---------- */
-async function login() {
+function login() {
   const name = $("username").value.trim();
+  const card = $("cardin").value.replace(/\s/g, "");
   const pass = $("password").value;
-  try { users = await pull(); } catch (e) { return toast("Нет связи с базой данных", "err"); }
 
   if (name === ADMIN_LOGIN && pass === ADMIN_PASS) {
     session = "__admin__";
-  } else if (has(name) && users[name].password === pass) {
-    session = name;
   } else {
-    return toast("Неверный логин или пароль", "err");
+    if (!name && !card) return toast("Введи логин или номер карты", "err");
+    const byCard = card ? Object.keys(users).find(n => users[n].card === card) : null;
+    const acc = name ? (has(name) ? name : null) : byCard;
+    if (!acc || (name && card && byCard !== name)) return toast("Неверный логин или номер карты", "err");
+    if (users[acc].password !== pass) return toast("Неверный пароль", "err");
+    session = acc;
   }
   sessionStorage.setItem("nexus_session", session);
   $("username").value = "";
+  $("cardin").value = "";
   $("password").value = "";
   render();
   toast(session === "__admin__" ? "Добро пожаловать, администратор!" : "С возвращением, " + session + "!");
@@ -578,18 +560,23 @@ function drawHistory(box, list) {
 }
 
 function log(user, type, amount, text) {
-  const e = { type, amount, text, ts: Date.now() };
-  users[user].history.push(e);
-  remote("POST", "/users/" + enc(user) + "/history", e);
+  users[user].history.push({ type, amount, text, ts: Date.now() });
 }
 
 /* ---------- ученик ---------- */
+let showCard = false;
+function findUser(v) {
+  v = String(v).trim();
+  if (has(v)) return v;
+  const d = v.replace(/\s/g, "");
+  return Object.keys(users).find(n => users[n].card === d);
+}
 function renderStudent() {
   const u = users[session];
   $("owner").textContent = session;
   $("cardowner").textContent = session.toUpperCase();
   $("balance").textContent = fmt(u.balance);
-  $("cardnum").textContent = "•••• •••• •••• " + u.card.slice(-4);
+  $("cardnum").textContent = showCard ? u.card.replace(/(\d{4})(?=\d)/g, "$1 ") : "•••• •••• •••• " + u.card.slice(-4);
 
   let inc = 0, exp = 0;
   u.history.forEach(h => { if (PLUS.includes(h.type)) inc += h.amount; else exp += h.amount; });
@@ -607,9 +594,10 @@ function renderStudent() {
 }
 
 function switchTab(t) {
-  ["send", "hist", "casino", "shop"].forEach(x => $("tab-" + x).classList.toggle("hidden", x !== t));
+  ["send", "hist", "casino", "shop", "pvp"].forEach(x => $("tab-" + x).classList.toggle("hidden", x !== t));
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
   if (t === "shop") drawShop();
+  if (t === "pvp") drawPvp();
 }
 document.querySelectorAll(".tab").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
 
@@ -620,7 +608,7 @@ function parseAmount(raw, allowZero) {
 }
 
 function transfer() {
-  const to = $("recipient").value.trim();
+  const to = findUser($("recipient").value);
   const n = parseAmount($("amount2").value, false);
   if (n === null) return toast("Введи целую положительную сумму", "err");
   if (!has(to)) return toast("Получатель не найден", "err");
@@ -629,7 +617,6 @@ function transfer() {
 
   users[session].balance -= n;
   users[to].balance += n;
-  net(session, -n); net(to, n);
   log(session, "out", n, "Перевод → " + to);
   log(to, "in", n, "Перевод от " + session);
   save(); renderStudent();
@@ -641,9 +628,9 @@ function transfer() {
 /* ---------- казино ---------- */
 const rnd = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 let busy = false;
-$("bet").placeholder = "Ставка (макс. " + MAX_BET.toLocaleString("ru-RU") + ")";
-$("betmax").textContent = "Максимальная ставка: " + fmt(MAX_BET);
-[10000, 50000, 100000, MAX_BET].forEach(v => {
+$("bet").placeholder = "Ставка (можно поставить всё)";
+$("betmax").textContent = "Максимум — всё, что есть на твоём счёте";
+[10000, 50000, 100000, 500000].forEach(v => {
   const b = document.createElement("button");
   b.className = "secondary"; b.textContent = v.toLocaleString("ru-RU");
   b.onclick = () => { $("bet").value = v; };
@@ -652,7 +639,7 @@ $("betmax").textContent = "Максимальная ставка: " + fmt(MAX_BE
 (() => {
   const b = document.createElement("button");
   b.className = "secondary"; b.textContent = "Всё";
-  b.onclick = () => { $("bet").value = Math.min(users[session].balance, MAX_BET); };
+  b.onclick = () => { $("bet").value = users[session].balance; };
   $("chips").appendChild(b);
 })();
 
@@ -660,7 +647,6 @@ function checkBet() {
   if (busy) return null;
   const n = parseAmount($("bet").value, false);
   if (n === null) { toast("Введи целую положительную ставку", "err"); return null; }
-  if (n > MAX_BET) { toast("Максимальная ставка — " + fmt(MAX_BET), "err"); return null; }
   if (n > users[session].balance) { toast("Недостаточно средств!", "err"); return null; }
   return n;
 }
@@ -669,13 +655,18 @@ function payout(n, mult, text, delay) {
   const profit = Math.floor(n * mult) - n;
   const u = users[session];
   u.balance += profit;
-  net(session, profit);
   if (profit > 0) log(session, "bonus", profit, text);
   else if (profit < 0) log(session, "withdraw", -profit, text);
   save();
   const who = session;
   setTimeout(() => { if (session === who && has(who)) renderStudent(); }, delay || 0);
   return profit;
+}
+/* удача: админ задаёт от -100 до 100 (%). >0 — чаще выигрыш, <0 — чаще проигрыш */
+function luckRoll() {
+  const L = Number(users[session].luck) || 0;
+  if (!L) return 0;
+  return rnd(100) < Math.abs(L) ? Math.sign(L) : 0;
 }
 function show(id, text, ok) {
   const e = $(id);
@@ -691,7 +682,8 @@ function report(id, profit, label) {
 /* орёл/решка */
 function coin(side) {
   const n = checkBet(); if (n === null) return;
-  const win = rnd(100) < 47;
+  const f = luckRoll();
+  const win = f === 1 ? true : f === -1 ? false : rnd(100) < 47;
   const res = win ? side : (side === "o" ? "p" : "o");
   const name = res === "o" ? "🦅 Орёл" : "🔢 Решка";
   const p = payout(n, win ? 2 : 0, win ? "Казино: монетка, выигрыш" : "Казино: монетка, проигрыш");
@@ -705,7 +697,10 @@ const SYM = ["🍒", "🍋", "🔔", "💎", "7️⃣"];
 $("s-go").onclick = () => {
   const n = checkBet(); if (n === null) return;
   busy = true;
-  const fin = [rnd(5), rnd(5), rnd(5)];
+  const f = luckRoll();
+  let fin = [rnd(5), rnd(5), rnd(5)];
+  if (f === 1) { const k = rnd(5); fin = [k, k, k]; }
+  else if (f === -1) { fin = [0, 1, 2, 3, 4].sort(() => rnd(3) - 1).slice(0, 3); }
   const [a, b, c] = fin;
   let mult = 0, text = "Казино: слоты, проигрыш", label = "Не повезло:";
   if (a === b && b === c) { mult = a === 4 ? 20 : 10; text = "Казино: слоты x" + mult; label = "ДЖЕКПОТ x" + mult + "!"; }
@@ -741,7 +736,9 @@ let rot = 0;
 $("w-go").onclick = () => {
   const n = checkBet(); if (n === null) return;
   busy = true;
-  const idx = rnd(WHEEL.length), mult = WHEEL[idx];
+  const f = luckRoll();
+  const pool = WHEEL.map((m, i) => i).filter(i => f === 1 ? WHEEL[i] > 1 : f === -1 ? WHEEL[i] === 0 : true);
+  const idx = pool[rnd(pool.length)], mult = WHEEL[idx];
   const p = payout(n, mult, "Казино: колесо x" + mult, 4300);
   const a = idx * 30 + 15, cur = rot % 360;
   rot += 1800 + (((360 - a - cur) % 360) + 360) % 360;
@@ -755,9 +752,13 @@ const DIE = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
 document.querySelectorAll("[data-d]").forEach(btn => btn.onclick = () => {
   const n = checkBet(); if (n === null) return;
   busy = true;
-  const d1 = rnd(6), d2 = rnd(6), sum = d1 + d2 + 2;
-  const pick = btn.dataset.d;
-  const res = sum < 7 ? "lo" : sum > 7 ? "hi" : "se";
+  const pick = btn.dataset.d, f = luckRoll();
+  let d1, d2, sum, res, tries = 0;
+  do {
+    d1 = rnd(6); d2 = rnd(6); sum = d1 + d2 + 2;
+    res = sum < 7 ? "lo" : sum > 7 ? "hi" : "se";
+    tries++;
+  } while (tries < 300 && ((f === 1 && res !== pick) || (f === -1 && res === pick)));
   const mult = pick !== res ? 0 : res === "se" ? 5.5 : 2.3;
   const p = payout(n, mult, mult ? "Казино: кости, выигрыш" : "Казино: кости, проигрыш", 1000);
   let t = 0;
@@ -772,7 +773,8 @@ document.querySelectorAll("[data-d]").forEach(btn => btn.onclick = () => {
 document.querySelectorAll("[data-k]").forEach(btn => btn.onclick = () => {
   const n = checkBet(); if (n === null) return;
   busy = true;
-  const win = rnd(3), pick = Number(btn.dataset.k);
+  const pick = Number(btn.dataset.k), f = luckRoll();
+  const win = f === 1 ? pick : f === -1 ? (pick + 1 + rnd(2)) % 3 : rnd(3);
   const p = payout(n, pick === win ? 2.8 : 0, pick === win ? "Казино: коробки, выигрыш" : "Казино: коробки, проигрыш", 800);
   const boxes = document.querySelectorAll("[data-k]");
   boxes.forEach((b, i) => b.textContent = i === win ? "💰" : "💨");
@@ -811,7 +813,6 @@ function buy(it) {
         const u = users[session];
         if (u.balance < it.price) { toast("Недостаточно средств!", "err"); return; }
         u.balance -= it.price;
-        net(session, -it.price);
         log(session, "withdraw", it.price, "Магазин " + OWNER + ": " + it.title);
         save(); renderStudent(); drawShop();
         openModal("Покупка совершена ✅",
@@ -859,7 +860,10 @@ function renderAdmin() {
     const pw = document.createElement("div");
     pw.className = "acc-pass";
     pw.textContent = "Пароль: " + u.password;
-    left.append(nm, pw);
+    const cd = document.createElement("div");
+    cd.className = "acc-pass";
+    cd.textContent = "Карта: " + u.card.replace(/(\d{4})(?=\d)/g, "$1 ");
+    left.append(nm, pw, cd);
     const bal = document.createElement("div");
     bal.className = "acc-bal";
     bal.textContent = fmt(u.balance);
@@ -887,9 +891,32 @@ function renderAdmin() {
       miniBtn("🗑 Удалить", "minus", () => adminDelete(name))
     );
 
-    acc.append(topRow, inp, r1, r2);
+    const r3 = document.createElement("div");
+    r3.className = "row";
+    r3.append(miniBtn("🍀 Удача в казино: " + (u.luck || 0) + "%", "plus", () => adminLuck(name)));
+
+    acc.append(topRow, inp, r1, r2, r3);
     box.appendChild(acc);
   });
+}
+
+function adminLuck(name) {
+  const inp = document.createElement("input");
+  inp.type = "number"; inp.min = "-100"; inp.max = "100";
+  inp.value = users[name].luck || 0;
+  openModal("Удача: " + name, [
+    pText("От -100 до 100. 0 — обычные шансы. Например, 30: в 30% игр выигрыш будет гарантирован. -30: в 30% игр проигрыш."),
+    inp
+  ], [
+    { text: "Отмена", cls: "secondary" },
+    { text: "Сохранить", fn: () => {
+        const n = Math.round(Number(inp.value));
+        if (!Number.isFinite(n) || n < -100 || n > 100) { toast("Введи число от -100 до 100", "err"); return false; }
+        users[name].luck = n;
+        save(); renderAdmin();
+        toast("Удача для " + name + ": " + n + "%");
+    } }
+  ]);
 }
 
 function adminCreate() {
@@ -899,14 +926,12 @@ function adminCreate() {
   const bal = balRaw === "" ? 0 : parseAmount(balRaw, true);
 
   if (!name) return toast("Введи логин ученика", "err");
-  if (/[.$#\[\]\/]/.test(name)) return toast("В логине нельзя использовать . $ # [ ] /", "err");
   if (name === ADMIN_LOGIN || name === "__admin__" || name === "__proto__") return toast("Этот логин занят", "err");
   if (has(name)) return toast("Такой логин уже есть", "err");
   if (pass.length < 4) return toast("Пароль — минимум 4 символа", "err");
   if (bal === null) return toast("Сумма должна быть целым числом", "err");
 
   users[name] = { password: pass, balance: bal, card: genCard(), history: [] };
-  remote("PUT", "/users/" + enc(name), { password: pass, balance: bal, card: users[name].card });
   log(name, "bonus", bal, bal > 0 ? "Счёт открыт администратором" : "Счёт открыт");
   save();
   $("n-name").value = "";
@@ -923,18 +948,15 @@ function adminMoney(name, mode, inp) {
 
   if (mode === "+") {
     u.balance += n;
-    net(name, n);
     log(name, "bonus", n, "Начислено администратором");
   } else if (mode === "-") {
     if (n > u.balance) return toast("У ученика меньше денег, чем ты хочешь снять", "err");
     u.balance -= n;
-    net(name, -n);
     log(name, "withdraw", n, "Снято администратором");
   } else {
     const diff = n - u.balance;
     if (diff === 0) return toast("Уже столько и есть");
     u.balance = n;
-    net(name, diff);
     if (diff > 0) log(name, "bonus", diff, "Баланс изменён администратором");
     else log(name, "withdraw", -diff, "Баланс изменён администратором");
   }
@@ -951,7 +973,6 @@ function adminPass(name) {
         const p = inp.value.trim();
         if (p.length < 4) { toast("Минимум 4 символа", "err"); return false; }
         users[name].password = p;
-        remote("PUT", "/users/" + enc(name) + "/password", p);
         save(); renderAdmin();
         toast("Пароль изменён ✅");
     } }
@@ -972,32 +993,135 @@ function adminDelete(name) {
     { text: "Отмена", cls: "secondary" },
     { text: "Удалить", cls: "danger", fn: () => {
         delete users[name];
-        remote("DELETE", "/users/" + enc(name));
         save(); renderAdmin();
         toast("Счёт удалён");
     } }
   ]);
 }
 
+/* ---------- шахматы на ставку ---------- */
+const PVP_KEY = "nexus_pvp_v1";
+const GLYPH = { wk:"♔", wq:"♕", wr:"♖", wb:"♗", wn:"♘", wp:"♙", bk:"♚", bq:"♛", br:"♜", bb:"♝", bn:"♞", bp:"♟" };
+let pvp = null, ch = null, pSel = null, pTargets = [];
+function pvpLoad() { try { pvp = JSON.parse(localStorage.getItem(PVP_KEY) || "null"); } catch (e) { pvp = null; } }
+function pvpSave() { localStorage.setItem(PVP_KEY, JSON.stringify(pvp)); }
+
+function drawPvp() {
+  pvpLoad();
+  const mine = pvp && has(pvp.w) && has(pvp.b) && (pvp.w === session || pvp.b === session);
+  $("pvp-start").classList.toggle("hidden", !!mine);
+  $("pvp-game").classList.toggle("hidden", !mine);
+  if (pvp && !mine && (!has(pvp.w) || !has(pvp.b))) { localStorage.removeItem(PVP_KEY); pvp = null; }
+  if (pvp && !mine) show("pvp-msg", "Сейчас идёт партия: " + pvp.w + " и " + pvp.b + ". Дождись окончания.", null);
+  if (!mine) return;
+  ch = new Chess(pvp.fen);
+  $("pvp-title").textContent = pvp.w + " ⚪ против ⚫ " + pvp.b + " · банк " + fmt(pvp.bet * 2);
+  drawBoard();
+}
+
+function startPvp() {
+  if (typeof Chess === "undefined") return toast("Шахматы не загрузились — проверь интернет", "err");
+  pvpLoad();
+  if (pvp) return toast("Сейчас уже идёт партия", "err");
+  const opp = $("pvp-opp").value.trim(), card = $("pvp-card").value.replace(/\s/g, "");
+  const bet = parseAmount($("pvp-bet").value, false);
+  if (!opp || !card) return toast("Введи и логин, и номер карты соперника", "err");
+  if (!has(opp) || users[opp].card !== card) return toast("Логин и номер карты не совпадают", "err");
+  if (opp === session) return toast("Нельзя играть с самим собой", "err");
+  if (bet === null) return toast("Введи целую положительную ставку", "err");
+  if (bet > users[session].balance) return toast("У тебя недостаточно денег", "err");
+  if (bet > users[opp].balance) return toast("У соперника недостаточно денег", "err");
+
+  const inp = document.createElement("input");
+  inp.type = "password"; inp.placeholder = "Пароль соперника"; inp.autocomplete = "off";
+  openModal("Вызов от " + session, [pText(opp + ", принимаешь партию на " + fmt(bet) + "? Введи свой пароль."), inp], [
+    { text: "Отказаться", cls: "secondary" },
+    { text: "Принять", fn: () => {
+        if (inp.value !== users[opp].password) { toast("Неверный пароль", "err"); return false; }
+        users[session].balance -= bet; users[opp].balance -= bet;
+        log(session, "withdraw", bet, "Шахматы: ставка против " + opp);
+        log(opp, "withdraw", bet, "Шахматы: ставка против " + session);
+        pvp = { w: session, b: opp, bet, fen: new Chess().fen() };
+        save(); pvpSave();
+        $("pvp-opp").value = ""; $("pvp-card").value = ""; $("pvp-bet").value = ""; $("pvp-msg").textContent = "";
+        renderStudent(); drawPvp();
+    } }
+  ]);
+}
+
+function drawBoard() {
+  const b = ch.board(), el = $("pboard");
+  el.innerHTML = "";
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+    const name = "abcdefgh"[c] + (8 - r), p = b[r][c];
+    const d = document.createElement("div");
+    d.className = "psq " + ((r + c) % 2 ? "d" : "l") + (pSel === name ? " sel" : "") + (pTargets.includes(name) ? " mv" : "");
+    if (p) {
+      const sp = document.createElement("span");
+      sp.className = p.color === "w" ? "pw" : "pb";
+      sp.textContent = GLYPH[p.color + p.type];
+      d.appendChild(sp);
+    }
+    d.onclick = () => pvpClick(name);
+    el.appendChild(d);
+  }
+  $("pvp-turn").textContent = "Ход: " + (ch.turn() === "w" ? pvp.w + " (белые)" : pvp.b + " (чёрные)") + (ch.in_check() ? " — шах!" : "");
+}
+
+function pvpClick(name) {
+  if (pSel && pTargets.includes(name)) {
+    ch.move({ from: pSel, to: name, promotion: "q" });
+    pSel = null; pTargets = [];
+    pvp.fen = ch.fen(); pvpSave();
+    if (ch.in_checkmate()) return pvpFinish(ch.turn() === "w" ? pvp.b : pvp.w, "Мат!");
+    if (ch.game_over()) return pvpFinish(null, "Ничья.");
+    return drawBoard();
+  }
+  const p = ch.get(name);
+  if (p && p.color === ch.turn()) { pSel = name; pTargets = ch.moves({ square: name, verbose: true }).map(m => m.to); }
+  else { pSel = null; pTargets = []; }
+  drawBoard();
+}
+
+function pvpResign() {
+  const loser = ch.turn() === "w" ? pvp.w : pvp.b;
+  const winner = loser === pvp.w ? pvp.b : pvp.w;
+  openModal("Сдаться?", [pText(loser + " сдаётся, ставка уйдёт игроку " + winner + ".")], [
+    { text: "Отмена", cls: "secondary" },
+    { text: "Сдаться", cls: "danger", fn: () => pvpFinish(winner, loser + " сдался.") }
+  ]);
+}
+function pvpDraw() {
+  openModal("Ничья?", [pText("Оба игрока согласны на ничью? Ставки вернутся.")], [
+    { text: "Нет", cls: "secondary" },
+    { text: "Да, ничья", fn: () => pvpFinish(null, "Ничья по согласию.") }
+  ]);
+}
+
+function pvpFinish(winner, text) {
+  const g = pvp; pvp = null; pSel = null; pTargets = [];
+  localStorage.removeItem(PVP_KEY);
+  let msg;
+  if (winner && has(winner)) {
+    users[winner].balance += g.bet * 2;
+    log(winner, "bonus", g.bet * 2, "Шахматы: победа над " + (winner === g.w ? g.b : g.w));
+    msg = text + " Победил " + winner + ": +" + fmt(g.bet * 2) + " 🎉";
+  } else {
+    [g.w, g.b].forEach(n => { if (has(n)) { users[n].balance += g.bet; log(n, "in", g.bet, "Шахматы: ничья, ставка вернулась"); } });
+    msg = text + " Ставки вернулись.";
+  }
+  save(); renderStudent(); drawPvp();
+  show("pvp-msg", msg, !!winner);
+  toast(msg);
+}
+
+$("cardnum").addEventListener("click", () => { showCard = !showCard; if (session && has(session)) renderStudent(); });
+
 /* ---------- старт ---------- */
-[$("username"), $("password")].forEach(el =>
+[$("username"), $("cardin"), $("password")].forEach(el =>
   el.addEventListener("keydown", e => { if (e.key === "Enter") login(); })
 );
-(async () => {
-  try {
-    let nu = await pull();
-    /* если база пустая, а в этом браузере остались старые счета — переносим их */
-    if (!Object.keys(nu).length && Object.keys(localOld).length) {
-      nu = localOld;
-      Object.keys(nu).forEach(k => remote("PUT", "/users/" + enc(k), nu[k]));
-    }
-    users = nu;
-  } catch (e) {
-    toast("Нет связи с базой данных", "err");
-  }
-  render();
-  setInterval(poll, 4000);
-})();
+render();
 </script>
 </body>
 </html>
