@@ -2,21 +2,26 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>NEXUS BANK</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 <style>
 :root{
-  --bg:#060b17;
-  --panel:rgba(255,255,255,.06);
-  --line:rgba(255,255,255,.12);
-  --text:#eef4ff;
-  --muted:#8fa5c6;
-  --blue:#3aa0ff;
-  --violet:#8b5cf6;
-  --green:#34d399;
-  --red:#fb7185;
-  --gold:#fbbf24;
+  --bg:#f4f0fb;
+  --panel:#ffffff;
+  --soft:#f7f4fc;
+  --line:#e6e0f2;
+  --text:#1a1230;
+  --muted:#7a7194;
+  --pri:#8b2cf5;
+  --yellow:#ffd21f;
+  --pri2:#5b21d6;
+  --blue:#8b2cf5;
+  --violet:#c026d3;
+  --green:#17a34a;
+  --red:#e5484d;
+  --gold:#c98a00;
+  --shadow:0 10px 30px rgba(70,30,140,.10);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
@@ -25,121 +30,142 @@ body{
   background:var(--bg);
   color:var(--text);
   min-height:100vh;
-  display:flex;justify-content:center;align-items:center;
-  padding:20px;
   overflow-x:hidden;
 }
-.blob{position:fixed;border-radius:50%;filter:blur(90px);opacity:.55;z-index:0;animation:float 14s ease-in-out infinite}
-.b1{width:380px;height:380px;background:#1d6fff;top:-120px;left:-100px}
-.b2{width:340px;height:340px;background:#8b5cf6;bottom:-120px;right:-80px;animation-delay:-5s}
-.b3{width:240px;height:240px;background:#06b6d4;top:50%;left:60%;animation-delay:-9s;opacity:.3}
-@keyframes float{50%{transform:translate(40px,-40px) scale(1.15)}}
+.blob{position:fixed;border-radius:50%;filter:blur(90px);opacity:.35;z-index:0;pointer-events:none}
+.b1{width:420px;height:420px;background:#b78cff;top:-140px;left:-120px}
+.b2{width:380px;height:380px;background:#ffe680;bottom:-140px;right:-100px}
+.b3{display:none}
 
-.app{
-  position:relative;z-index:1;
-  width:100%;max-width:470px;
-  background:var(--panel);
-  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
-  border:1px solid var(--line);
-  border-radius:28px;
-  padding:26px;
-  box-shadow:0 25px 80px rgba(0,0,0,.55);
-  animation:pop .6s ease;
+.app{position:relative;z-index:1;width:100%;margin:0 auto;padding:18px 16px 110px}
+body.mode-auth{display:flex;align-items:center;justify-content:center;padding:20px}
+body.mode-auth .app{
+  max-width:440px;padding:0;background:#fff;border-radius:28px;overflow:hidden;
+  box-shadow:0 25px 70px rgba(70,30,140,.22);animation:pop .6s ease;
 }
-@keyframes pop{from{opacity:0;transform:translateY(25px) scale(.97)}}
+@keyframes pop{from{opacity:0;transform:translateY(20px) scale(.98)}}
+body.mode-auth #auth{padding:6px 26px 8px}
+body.mode-auth .foot{padding:0 20px 20px}
+body.mode-admin .app{max-width:1000px;padding-bottom:40px}
 
-.top{display:flex;justify-content:space-between;align-items:center}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .logo{
-  font-size:25px;font-weight:800;letter-spacing:1.5px;
-  background:linear-gradient(90deg,#5ec1ff,#a78bfa);
+  font-size:24px;font-weight:800;letter-spacing:1.5px;
+  background:linear-gradient(90deg,#8b2cf5,#c026d3);
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
-.sub{color:var(--muted);font-size:11px;letter-spacing:2px;margin-top:4px}
+.sub{color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:4px}
+body.mode-auth .top{background:linear-gradient(135deg,#9b3cff,#5b21d6 70%,#c026d3);padding:30px 26px;margin:0}
+body.mode-auth .logo{background:none;-webkit-text-fill-color:#fff;color:#fff;font-size:28px}
+body.mode-auth .sub{color:#ffe14d}
 .avatar{
-  width:44px;height:44px;border-radius:50%;
-  background:linear-gradient(135deg,var(--blue),var(--violet));
+  width:44px;height:44px;border-radius:50%;flex:none;
+  background:linear-gradient(135deg,#8b2cf5,#c026d3);color:#fff;
   display:flex;align-items:center;justify-content:center;
   font-weight:800;font-size:18px;
 }
 .avatar.admin{background:linear-gradient(135deg,#f59e0b,#ef4444)}
-h2{margin:26px 0 6px;font-size:24px}
-h3{margin:22px 0 8px;font-size:15px;color:var(--muted);font-weight:600}
-.hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+h2{margin:22px 0 6px;font-size:24px}
+h3{margin:20px 0 8px;font-size:15px;color:#3d4f46;font-weight:700}
+.hint{color:var(--muted);font-size:13px;margin:0 0 14px;line-height:1.45}
 
 .field{position:relative}
 input{
   width:100%;padding:15px 16px;margin:6px 0;
   border-radius:14px;border:1px solid var(--line);
-  background:rgba(0,0,0,.28);color:var(--text);
+  background:var(--soft);color:var(--text);
   font-size:15px;outline:none;transition:.2s;
 }
-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(58,160,255,.2)}
-input::placeholder{color:#5f7596}
+input:focus{border-color:var(--pri);background:#fff;box-shadow:0 0 0 3px rgba(139,44,245,.18)}
+input::placeholder{color:#9aaba2}
 .eye{
   position:absolute;right:10px;top:50%;transform:translateY(-50%);
   width:auto;margin:0;padding:6px 8px;background:none;font-size:16px;box-shadow:none;
 }
+.eye:hover{transform:translateY(-50%);filter:none}
 
 button{
   width:100%;padding:15px;margin-top:10px;
   border:0;border-radius:14px;
-  background:linear-gradient(135deg,var(--blue),var(--violet));
-  color:#fff;font-weight:700;font-size:15px;cursor:pointer;
-  transition:.2s;box-shadow:0 8px 24px rgba(58,160,255,.3);
+  background:linear-gradient(135deg,var(--pri),var(--pri2));
+  color:#fff;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit;
+  transition:.2s;box-shadow:0 8px 20px rgba(139,44,245,.32);
 }
-button:hover{transform:translateY(-2px);filter:brightness(1.1)}
+button:hover{transform:translateY(-2px);filter:brightness(1.06)}
 button:active{transform:translateY(0) scale(.98)}
-.secondary{background:rgba(255,255,255,.09);box-shadow:none;border:1px solid var(--line)}
-.danger{background:rgba(251,113,133,.15);color:var(--red);box-shadow:none;border:1px solid rgba(251,113,133,.35)}
-.tab[data-tab="pvp"]{grid-column:1/-1}
+.secondary{background:#fff;color:var(--text);box-shadow:none;border:1px solid var(--line)}
+.danger{background:#fdecec;color:var(--red);box-shadow:none;border:1px solid #f6c9cb}
 #cardnum{cursor:pointer}
-#pboard{display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1;border:2px solid var(--gold);border-radius:10px;overflow:hidden;margin:12px 0}
-.psq{display:flex;align-items:center;justify-content:center;font-size:clamp(22px,8vw,40px);line-height:1;cursor:pointer;user-select:none;position:relative}
-.psq.l{background:#dbe6f7;color:#222}.psq.d{background:#5d7fb8;color:#222}
+#pboard{display:grid;grid-template-columns:repeat(8,1fr);width:100%;max-width:520px;aspect-ratio:1;border:2px solid var(--pri);border-radius:10px;overflow:hidden;margin:12px auto}
+.psq{display:flex;align-items:center;justify-content:center;font-size:clamp(22px,7vw,40px);line-height:1;cursor:pointer;user-select:none;position:relative}
+.psq.l{background:#f1e9ff;color:#222}.psq.d{background:#8e6fd8;color:#222}
 .psq.sel{outline:3px solid var(--gold);outline-offset:-3px}
-.psq.mv::after{content:"";width:28%;height:28%;border-radius:50%;background:rgba(251,191,36,.9);position:absolute}
+.psq.mv::after{content:"";width:28%;height:28%;border-radius:50%;background:rgba(201,138,0,.85);position:absolute}
 .pw{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}.pb{color:#0b1020}
 .hidden{display:none!important}
 
+/* карта */
 .card{
   position:relative;overflow:hidden;
-  margin:22px 0 14px;padding:22px;border-radius:22px;
-  background:linear-gradient(135deg,#1b6dff 0%,#7c3aed 60%,#c026d3 100%);
-  box-shadow:0 18px 40px rgba(80,70,255,.4);
-  min-height:190px;
+  margin:0 0 14px;padding:22px;border-radius:24px;color:#fff;
+  background:linear-gradient(135deg,#9b3cff 0%,#6d28d9 55%,#c026d3 100%);
+  box-shadow:0 18px 40px rgba(109,40,217,.40);
+  min-height:200px;
 }
 .card::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;right:-90px;top:-90px;background:rgba(255,255,255,.14)}
 .card::before{content:"";position:absolute;width:200px;height:200px;border-radius:50%;left:-80px;bottom:-110px;background:rgba(255,255,255,.1)}
 .card>*{position:relative;z-index:1}
 .chip{width:42px;height:30px;border-radius:7px;background:linear-gradient(135deg,#fde68a,#d4a72c);margin-bottom:14px}
-.lbl{font-size:11px;letter-spacing:2px;opacity:.8}
-.balance{font-size:34px;font-weight:800;margin:4px 0 14px}
+.lbl{font-size:11px;letter-spacing:2px;opacity:.85}
+.balance{font-size:34px;font-weight:800;margin:4px 0 14px;color:#ffe14d}
 .cardnum{letter-spacing:3px;font-size:15px;opacity:.95}
 .cardrow{display:flex;justify-content:space-between;align-items:flex-end;margin-top:8px;font-size:12px;opacity:.9}
 
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
-.stat{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
-.stat small{color:var(--muted);font-size:11px;display:block}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 14px}
+.qbtn{
+  margin:0;padding:12px 4px;background:#fff;color:var(--text);box-shadow:var(--shadow);
+  border:1px solid var(--line);border-radius:18px;font-size:12px;font-weight:600;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+}
+.qbtn span{font-size:22px;width:44px;height:44px;border-radius:50%;background:#fff1a8;display:flex;align-items:center;justify-content:center}
+
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.stat{border-top:3px solid var(--yellow);background:#fff;border:1px solid var(--line);border-radius:18px;padding:13px 15px;box-shadow:var(--shadow)}
+.stat small{color:var(--muted);font-size:11px;display:block;letter-spacing:.5px}
 .stat b{font-size:16px}
 .up b{color:var(--green)}
 .down b{color:var(--red)}
 .gold b{color:var(--gold)}
 
-.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:20px 0 4px;background:rgba(0,0,0,.25);padding:5px;border-radius:16px}
-.tab{margin:0;padding:11px 4px;font-size:13px;background:none;box-shadow:none;color:var(--muted);border-radius:12px}
-.tab:hover{transform:none;color:#fff}
-.tab.active{background:rgba(255,255,255,.12);color:#fff}
+/* меню */
+.side .tab{
+  margin:0;width:100%;background:none;box-shadow:none;color:var(--muted);
+  display:flex;align-items:center;gap:12px;text-align:left;
+  padding:13px 14px;font-size:15px;font-weight:600;border-radius:14px;
+}
+.side .tab:hover{transform:none;filter:none;background:var(--soft);color:var(--text)}
+.side .tab.active{background:#f1e8ff;color:var(--pri2);box-shadow:inset 4px 0 0 var(--yellow)}
+.ni{font-size:20px;width:26px;text-align:center;flex:none}
+.side-brand{padding:6px 10px 22px}
+.side-user{display:flex;align-items:center;gap:10px;padding:12px 10px;margin-top:auto;border-top:1px solid var(--line)}
+.side-user b{display:block;font-size:14px;word-break:break-all}
+.side-user small{color:var(--muted);font-size:12px}
+.navlogout{margin-top:6px;padding:12px;font-size:14px}
 
-#history,#mhistory{max-height:290px;overflow:auto;margin-top:6px;padding-right:4px}
+.dash{display:grid;grid-template-columns:1fr;gap:18px;align-items:start}
+.dash-right{background:#fff;border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:var(--shadow)}
+.dash-right h3:first-child{margin-top:2px}
+
+#history,#mhistory{max-height:420px;overflow:auto;margin-top:6px;padding-right:4px}
 .item{
   display:flex;align-items:center;gap:12px;
   padding:12px;margin-bottom:8px;border-radius:16px;
-  background:rgba(0,0,0,.2);border:1px solid var(--line);
+  background:var(--soft);border:1px solid var(--line);
   animation:pop .35s ease;
 }
 .ico{width:38px;height:38px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;font-size:17px}
-.ico.plus{background:rgba(52,211,153,.15);color:var(--green)}
-.ico.minus{background:rgba(251,113,133,.15);color:var(--red)}
+.ico.plus{background:#dff4e5;color:var(--green)}
+.ico.minus{background:#fde6e7;color:var(--red)}
 .info{flex:1;min-width:0}
 .info b{display:block;font-size:14px}
 .info small{color:var(--muted);font-size:11px}
@@ -148,50 +174,50 @@ button:active{transform:translateY(0) scale(.98)}
 .sum.minus{color:var(--red)}
 .empty{text-align:center;color:var(--muted);padding:26px 0;font-size:14px}
 
-.box{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:16px}
+.box{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:16px;box-shadow:var(--shadow)}
 .box h3{margin:0 0 6px}
-#accounts{margin-top:8px}
-.acc{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;animation:pop .35s ease}
+#accounts{margin-top:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.acc{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;animation:pop .35s ease;box-shadow:var(--shadow)}
 .acc-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .acc-name{font-weight:700;font-size:16px;word-break:break-all}
 .acc-pass{color:var(--muted);font-size:12px;margin-top:2px}
-.acc-bal{font-weight:800;color:var(--gold);white-space:nowrap}
+.acc-bal{font-weight:800;color:var(--pri2);white-space:nowrap}
 .row{display:grid;gap:6px;margin-top:8px}
 .row.three{grid-template-columns:repeat(3,1fr)}
 .mini{margin:0;padding:11px 6px;font-size:13px;border-radius:12px;box-shadow:none}
-.mini.plus{background:rgba(52,211,153,.18);color:var(--green);border:1px solid rgba(52,211,153,.35)}
-.mini.minus{background:rgba(251,113,133,.15);color:var(--red);border:1px solid rgba(251,113,133,.35)}
-.mini.eq{background:rgba(58,160,255,.18);color:#7cc2ff;border:1px solid rgba(58,160,255,.35)}
-.mini.neutral{background:rgba(255,255,255,.08);color:var(--text);border:1px solid var(--line)}
+.mini.plus{background:#e6f6ea;color:#14803a;border:1px solid #bfe5c9}
+.mini.minus{background:#fdecec;color:var(--red);border:1px solid #f6c9cb}
+.mini.eq{background:#e7f0ff;color:#2559c9;border:1px solid #c5d8fb}
+.mini.neutral{background:var(--soft);color:var(--text);border:1px solid var(--line)}
 .acc input{margin:0}
 
 /* казино и магазин */
-.game{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px}
+.game{background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:12px}
 .game h3{margin:0 0 4px;color:var(--text)}
 .reels{display:flex;gap:8px;justify-content:center;margin:12px 0}
-.reel{width:70px;height:80px;display:flex;align-items:center;justify-content:center;font-size:42px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:14px}
+.reel{width:70px;height:80px;display:flex;align-items:center;justify-content:center;font-size:42px;background:#fff;border:1px solid var(--line);border-radius:14px}
 .res{text-align:center;font-weight:700;min-height:22px;margin-top:10px;font-size:14px}
-.shopitem{display:flex;gap:12px;align-items:center;background:rgba(0,0,0,.22);border:1px solid var(--gold);border-radius:18px;padding:14px;margin-top:12px}
+.shopitem{display:flex;gap:12px;align-items:center;background:#fffaf0;border:1px solid #f0d58a;border-radius:20px;padding:14px;margin-top:12px}
 .shopitem .big{font-size:34px}
 .shopitem .info small{display:block;margin:2px 0 6px}
 .shopitem .price{color:var(--gold);font-weight:800;font-size:14px}
 .shopitem button{width:auto;margin:0;padding:10px 14px;font-size:13px}
 
-#overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px}
-.modal{width:100%;max-width:400px;background:#101a2e;border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 25px 80px rgba(0,0,0,.6);animation:pop .3s ease}
+#overlay{position:fixed;inset:0;background:rgba(25,10,50,.55);backdrop-filter:blur(4px);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{width:100%;max-width:400px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 25px 80px rgba(0,0,0,.3);animation:pop .3s ease}
 .modal h3{margin:0 0 12px;color:var(--text);font-size:18px}
 .modal p{color:var(--muted);font-size:14px;margin:0 0 10px}
 .mbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 
 #toasts{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:8px;width:92%;max-width:400px}
-.toast{padding:14px 18px;border-radius:16px;font-size:14px;font-weight:600;background:rgba(17,29,49,.97);border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.5);animation:drop .35s ease}
+.toast{padding:14px 18px;border-radius:16px;font-size:14px;font-weight:600;background:#fff;color:var(--text);border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.18);animation:drop .35s ease}
 .toast.ok{border-left:4px solid var(--green)}
 .toast.err{border-left:4px solid var(--red)}
 @keyframes drop{from{opacity:0;transform:translateY(-16px)}}
-.foot{text-align:center;color:#5f7596;font-size:11px;margin-top:20px}
+.foot{text-align:center;color:#8a9b92;font-size:11px;margin-top:20px}
 
 .wheelbox{position:relative;width:250px;height:250px;margin:18px auto 10px}
-.wheel{width:100%;height:100%;border-radius:50%;border:4px solid var(--gold);position:relative;transition:transform 4s cubic-bezier(.12,.7,.1,1);box-shadow:0 0 30px rgba(251,191,36,.3)}
+.wheel{width:100%;height:100%;border-radius:50%;border:4px solid var(--gold);position:relative;transition:transform 4s cubic-bezier(.12,.7,.1,1);box-shadow:0 0 30px rgba(201,138,0,.25)}
 .wl{position:absolute;inset:0;text-align:center;font-weight:800;font-size:13px;padding-top:10px;color:#fff}
 .ptr{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:26px;z-index:2}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
@@ -199,9 +225,151 @@ button:active{transform:translateY(0) scale(.98)}
 .chests{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .chest{font-size:34px;padding:14px 0;margin:0}
 .dice{font-size:46px;text-align:center;letter-spacing:8px;margin:8px 0}
+
+.mlogout{margin-top:18px}
+
+/* ===== компьютер: меню слева ===== */
+@media(min-width:900px){
+  body.mode-student .app{max-width:none;margin:0;padding:30px 36px 40px 286px}
+  body.mode-student .top{display:none}
+  body.mode-student .foot{max-width:1100px}
+  .main{max-width:1100px}
+  .side{
+    position:fixed;left:0;top:0;bottom:0;width:262px;z-index:20;
+    background:#fff;border-right:1px solid var(--line);
+    padding:22px 14px;display:flex;flex-direction:column;gap:4px;
+    box-shadow:6px 0 30px rgba(70,30,140,.07);
+  }
+  .dash{grid-template-columns:390px 1fr;gap:24px}
+  .dash-left{position:sticky;top:24px}
+  .mlogout{display:none}
+  .quick{grid-template-columns:repeat(4,1fr)}
+}
+
+/* ===== мобильная версия: компактная нижняя панель ===== */
+@media(max-width:899px){
+  html,body{width:100%;min-width:320px}
+  body{min-height:100dvh}
+  body.mode-student .app{width:100%;padding:12px 12px calc(142px + env(safe-area-inset-bottom,0px))}
+  body.mode-student .top{display:flex}
+  .side{
+    position:fixed;left:0;right:0;bottom:0;top:auto;z-index:50;
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:54px;
+    gap:3px;padding:7px 8px calc(8px + env(safe-area-inset-bottom,0px));
+    background:rgba(255,255,255,.97);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    border-top:1px solid var(--line);box-shadow:0 -8px 30px rgba(70,30,140,.14);
+    overflow:visible;
+  }
+  .side-brand,.side-user,.navlogout{display:none!important}
+  .side .tab{
+    min-width:0;width:100%;height:54px;min-height:54px;margin:0;padding:5px 2px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    border-radius:12px;font-size:10px;line-height:1.1;text-align:center;white-space:normal;
+  }
+  .side .tab.active{background:#f1e8ff;box-shadow:inset 0 -3px 0 var(--yellow);color:var(--pri2)}
+  .ni{font-size:20px;line-height:1;width:auto}
+  .main{width:100%;min-width:0}
+  .dash{grid-template-columns:minmax(0,1fr);gap:12px}
+  .dash-left,.dash-right{min-width:0}
+  .card{min-height:175px;padding:18px;border-radius:20px}
+  .balance{font-size:clamp(25px,8vw,34px)}
+  .cardnum{font-size:clamp(12px,3.7vw,15px);letter-spacing:2px}
+  .box,.dash-right{padding:14px;border-radius:18px}
+  #accounts{grid-template-columns:minmax(0,1fr)}
+  .acc{min-width:0;padding:13px}
+  .row.three{grid-template-columns:repeat(2,minmax(0,1fr))}
+  input,select,textarea{max-width:100%;font-size:16px}
+  button{min-height:44px;touch-action:manipulation}
+  .quick{display:none}
+  h2{margin-top:14px;font-size:21px}
+  .reel{width:min(62px,19vw);height:72px}
+  .game{padding:13px}
+  .nums{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #pboard{max-width:min(100%,420px)}
+  #overlay{padding:10px}
+  .modal{max-height:88dvh;overflow:auto;padding:17px}
+  body.mode-admin .app{width:100%;max-width:none;padding:14px 12px calc(24px + env(safe-area-inset-bottom,0px))}
+  body.mode-admin .top{display:flex}
+}
+@media(max-width:380px){
+  .side{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:50px;padding-left:5px;padding-right:5px}
+  .side .tab{height:50px;min-height:50px;font-size:9px}
+  .ni{font-size:18px}
+  body.mode-student .app{padding-left:9px;padding-right:9px;padding-bottom:136px}
+  .stats{gap:7px}
+  .stat{padding:10px}
+  .stat b{font-size:14px}
+}
+#ttt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:12px auto}
+.tc{aspect-ratio:1;background:#fff;border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:800;cursor:pointer;user-select:none}
+.tc.x{color:var(--pri)}.tc.o{color:#e0a800}
+.bshow{font-size:30px;text-align:center;margin:10px 0;min-height:38px}
+.nums{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.nums button{margin:0;padding:12px 0;font-size:16px}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;margin:8px 2px;color:var(--text)}
+.chk input{width:auto;margin:0}
+.tstat{font-size:12px;font-weight:700;margin-top:6px}
+.proofimg{max-width:100%;max-height:60vh;border-radius:12px;display:block;margin:0 auto 12px}
+.tbadge{display:inline-block;background:var(--yellow);color:#3b2a00;border-radius:8px;padding:1px 7px;font-size:11px;font-weight:800;margin-left:4px}
+
+/* ===== NEXUS BANK V12 · PREMIUM PURPLE THEME ===== */
+:root{
+  --bg:#100b1d;--panel:#1b1230;--soft:#24183d;--line:#3a2858;
+  --text:#f5efff;--muted:#b6a6d1;--pri:#a855f7;--pri2:#7c3aed;
+  --yellow:#c4a1ff;--blue:#8b5cf6;--violet:#d946ef;
+  --green:#4ade80;--red:#fb7185;--gold:#c4a1ff;
+  --shadow:0 14px 36px rgba(0,0,0,.28);
+}
+html,body{background:var(--bg);color:var(--text)}
+body{background:radial-gradient(ellipse at 12% 0%,rgba(124,58,237,.23),transparent 38%),radial-gradient(ellipse at 100% 85%,rgba(192,38,211,.13),transparent 34%),#100b1d}
+.b1{background:#7c3aed;opacity:.28}.b2{background:#c026d3;opacity:.18}
+body.mode-auth .app{background:#1b1230;border:1px solid #49316d;box-shadow:0 28px 90px rgba(0,0,0,.48)}
+body.mode-auth .top{background:linear-gradient(130deg,#8b5cf6 0%,#6d28d9 58%,#a21caf 100%)}
+.logo{background:linear-gradient(90deg,#c4b5fd,#e9d5ff,#f0abfc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.avatar{background:linear-gradient(135deg,#a855f7,#7c3aed 60%,#d946ef)}
+h3{color:#e9ddff}
+input,select,textarea{background:#24183d!important;color:#f5efff!important;border-color:#493568!important}
+input::placeholder,textarea::placeholder{color:#a997c5!important}
+input:focus,select:focus,textarea:focus{background:#2c1d49!important;border-color:#b084ff!important;box-shadow:0 0 0 3px rgba(168,85,247,.22)!important}
+button{background:linear-gradient(135deg,#a855f7,#7c3aed 58%,#9333ea);box-shadow:0 9px 24px rgba(124,58,237,.28)}
+.secondary,.mini.neutral{background:#2a1d43!important;color:#eee5ff!important;border-color:#493568!important}
+.danger,.mini.minus{background:#3b1c35!important;color:#fda4af!important;border-color:#71304f!important}
+.card{background:linear-gradient(135deg,#a855f7 0%,#7c3aed 52%,#581c87 100%);box-shadow:0 20px 48px rgba(124,58,237,.32)}
+.balance{color:#f3e8ff}
+.chip{background:linear-gradient(135deg,#e9d5ff,#a78bfa,#7c3aed);border:1px solid rgba(255,255,255,.45)}
+.qbtn,.stat,.dash-right,.box,.acc,.modal,.reel,.tc,.toast{background:#1d1431!important;color:var(--text)!important;border-color:#3d2b5d!important;box-shadow:var(--shadow)}
+.qbtn span{background:#35204f;color:#eadcff}
+.stat{border-top:3px solid #a855f7!important}
+.side{background:rgba(25,16,43,.97)!important;border-color:#3d2b5d!important;box-shadow:8px 0 30px rgba(0,0,0,.28)!important}
+.side .tab{color:#b9a8d6}
+.side .tab:hover{background:#2b1d46;color:#f5efff}
+.side .tab.active{background:linear-gradient(90deg,rgba(168,85,247,.24),rgba(124,58,237,.12));color:#e9d5ff;box-shadow:inset 4px 0 0 #c4a1ff}
+.side-user{border-color:#3d2b5d}
+.item,.game{background:#24183d!important;border-color:#42305f!important;color:#f5efff}
+.ico.plus{background:#173b32;color:#4ade80}.ico.minus{background:#452034;color:#fda4af}
+.acc-bal,.price,.gold b{color:#d8b4fe}
+.shopitem{background:#291b43!important;border-color:#63418a!important;color:#f5efff}
+.shopitem .price{color:#d8b4fe}
+.psq.l{background:#eadcff;color:#211331}.psq.d{background:#7950a8;color:#fff}
+#pboard{border-color:#a855f7}
+.tc{background:#291b43!important}.tc.x{color:#c4a1ff}.tc.o{color:#f0abfc}
+.wheel{border-color:#c4a1ff;box-shadow:0 0 30px rgba(168,85,247,.28)}
+.tbadge{background:#c4a1ff;color:#26143d}
+.foot{color:#9c8ab8}
+#overlay{background:rgba(9,5,18,.78)}
+.toast.ok{border-left-color:#4ade80}.toast.err{border-left-color:#fb7185}
+@media(max-width:899px){
+ .side{background:rgba(25,16,43,.96)!important;border-top-color:#493568!important;box-shadow:0 -10px 34px rgba(0,0,0,.38)!important}
+ .side .tab.active{background:#382052;box-shadow:inset 0 -3px 0 #c4a1ff;color:#eadcff}
+ body.mode-student .app{padding-bottom:calc(142px + env(safe-area-inset-bottom,0px))}
+}
+@media(prefers-reduced-motion:no-preference){
+ button,.box,.acc,.stat,.qbtn{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+ .box:hover,.acc:hover,.stat:hover{border-color:#7651a3!important}
+}
 </style>
 </head>
-<body>
+<body class="mode-auth">
 <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
 <div id="toasts"></div>
 
@@ -209,7 +377,7 @@ button:active{transform:translateY(0) scale(.98)}
   <div class="top">
     <div>
       <div class="logo">NEXUS BANK</div>
-      <div class="sub">CLASS BANKING SYSTEM · V8.0</div>
+      <div class="sub">CLASS BANKING SYSTEM · V12.0</div>
     </div>
     <div class="avatar hidden" id="avatar">A</div>
   </div>
@@ -229,130 +397,215 @@ button:active{transform:translateY(0) scale(.98)}
 
   <!-- УЧЕНИК -->
   <section id="bank" class="hidden">
-    <h2>Привет, <span id="owner"></span>!</h2>
 
-    <div class="card">
-      <div class="chip"></div>
-      <div class="lbl">ДОСТУПНЫЙ БАЛАНС</div>
-      <div class="balance" id="balance">0 сум</div>
-      <div class="cardnum" id="cardnum" title="Нажми, чтобы показать весь номер">•••• •••• •••• ••••</div>
-      <div class="cardrow"><span id="cardowner"></span><span>NEXUS CLASS</span></div>
-    </div>
-
-    <div class="stats" style="margin-top:0">
-      <div class="stat up"><small>ДОХОДЫ</small><b id="income">0</b></div>
-      <div class="stat down"><small>РАСХОДЫ</small><b id="expense">0</b></div>
-    </div>
-
-    <div class="tabs">
-      <button class="tab active" data-tab="send">📤 Перевод</button>
-      <button class="tab" data-tab="hist">🧾 История</button>
-      <button class="tab" data-tab="casino">🎰 Казино</button>
-      <button class="tab" data-tab="shop">🛍 Магазин</button>
-      <button class="tab" data-tab="pvp">♟ Игры с друзьями</button>
-    </div>
-
-    <div id="tab-send">
-      <h3>Перевод ученику</h3>
-      <input id="recipient" list="people" placeholder="Логин получателя" autocomplete="off">
-      <datalist id="people"></datalist>
-      <input id="amount2" type="number" min="1" placeholder="Сумма перевода">
-      <button onclick="transfer()">Перевести деньги 🚀</button>
-    </div>
-
-    <div id="tab-hist" class="hidden">
-      <h3>История операций</h3>
-      <div id="history"></div>
-    </div>
-
-    <div id="tab-casino" class="hidden">
-      <div class="game">
-        <h3>💰 Твоя ставка</h3>
-        <input id="bet" type="number" min="1" placeholder="Ставка">
-        <div class="chips" id="chips"></div>
-        <p class="hint" id="betmax" style="margin:8px 0 0"></p>
+    <!-- меню: слева на компьютере, снизу на телефоне -->
+    <nav class="side">
+      <div class="side-brand">
+        <div class="logo">NEXUS BANK</div>
+        <div class="sub">CLASS BANKING · V12.0</div>
       </div>
-
-      <div class="game">
-        <h3>🎡 Колесо фортуны</h3>
-        <p class="hint">Крути колесо: от x0 (проигрыш) до x5. Стрелка покажет приз.</p>
-        <div class="wheelbox"><div class="ptr">🔻</div><div class="wheel" id="wheel"></div></div>
-        <button id="w-go">Крутить колесо 🎡</button>
-        <div class="res" id="w-res"></div>
+      <button class="tab active" data-tab="send"><span class="ni">📤</span><span>Переводы</span></button>
+      <button class="tab" data-tab="hist"><span class="ni">🧾</span><span>История</span></button>
+      <button class="tab" data-tab="tasks"><span class="ni">📋</span><span>Задания</span></button>
+      <button class="tab" data-tab="casino"><span class="ni">🎰</span><span>Казино</span></button>
+      <button class="tab" data-tab="shop"><span class="ni">🛍</span><span>Магазин</span></button>
+      <button class="tab" data-tab="bots"><span class="ni">🤖</span><span>Боты</span></button>
+      <button class="tab" data-tab="pvp"><span class="ni">♟</span><span>Игры</span></button>
+      <div class="side-user">
+        <div class="avatar" id="avatar2">A</div>
+        <div><b id="sname"></b><small id="sbal"></small></div>
       </div>
+      <button class="danger navlogout" onclick="logout()">Выйти</button>
+    </nav>
 
-      <div class="game">
-        <h3>🎰 Слоты</h3>
-        <p class="hint">Три одинаковых — x10, три семёрки — x20, две одинаковых — ставка возвращается.</p>
-        <div class="reels">
-          <div class="reel" id="r0">🍒</div><div class="reel" id="r1">🍋</div><div class="reel" id="r2">🔔</div>
+    <div class="main">
+      <h2>Привет, <span id="owner"></span>!</h2>
+
+      <div class="dash">
+        <div class="dash-left">
+          <div class="card">
+            <div class="chip"></div>
+            <div class="lbl">ДОСТУПНЫЙ БАЛАНС</div>
+            <div class="balance" id="balance">0 сум</div>
+            <div class="cardnum" id="cardnum" title="Нажми, чтобы показать весь номер">•••• •••• •••• ••••</div>
+            <div class="cardrow"><span id="cardowner"></span><span>NEXUS CLASS</span></div>
+          </div>
+
+          <div class="box" style="margin-top:12px">
+            <h3>🎁 Мои подарки и сообщения</h3>
+            <div id="student-note" class="hint">Сообщений от администратора пока нет.</div>
+            <div id="student-gifts" class="hint">Подарков пока нет.</div>
+            <div id="student-badges" class="hint"></div>
+          </div>
+
+          <div class="quick">
+            <button class="qbtn" onclick="switchTab('send')"><span>📤</span>Перевести</button>
+            <button class="qbtn" onclick="switchTab('hist')"><span>🧾</span>История</button>
+            <button class="qbtn" onclick="switchTab('casino')"><span>🎰</span>Казино</button>
+            <button class="qbtn" onclick="switchTab('shop')"><span>🛍</span>Магазин</button>
+          </div>
+
+          <div class="stats">
+            <div class="stat up"><small>ДОХОДЫ</small><b id="income">0</b></div>
+            <div class="stat down"><small>РАСХОДЫ</small><b id="expense">0</b></div>
+          </div>
         </div>
-        <button id="s-go">Крутить 🎲</button>
-        <div class="res" id="s-res"></div>
+
+        <div class="dash-right">
+          <div id="tab-send">
+            <h3>Перевод ученику</h3>
+            <input id="recipient" list="people" placeholder="Логин получателя" autocomplete="off">
+            <datalist id="people"></datalist>
+            <input id="amount2" type="number" min="1" placeholder="Сумма перевода">
+            <button onclick="transfer()">Перевести деньги 🚀</button>
+          </div>
+
+          <div id="tab-hist" class="hidden">
+            <h3>История операций</h3>
+            <div id="history"></div>
+          </div>
+
+          <div id="tab-casino" class="hidden">
+            <div class="game">
+              <h3>💰 Твоя ставка</h3>
+              <input id="bet" type="number" min="1" placeholder="Ставка">
+              <div class="chips" id="chips"></div>
+              <p class="hint" id="betmax" style="margin:8px 0 0"></p>
+            </div>
+
+            <div class="game">
+              <h3>🎡 Колесо фортуны</h3>
+              <p class="hint">Крути колесо: от x0 (проигрыш) до x5. Стрелка покажет приз.</p>
+              <div class="wheelbox"><div class="ptr">🔻</div><div class="wheel" id="wheel"></div></div>
+              <button id="w-go">Крутить колесо 🎡</button>
+              <div class="res" id="w-res"></div>
+            </div>
+
+            <div class="game">
+              <h3>🎰 Слоты</h3>
+              <p class="hint">Три одинаковых — x10, три семёрки — x20, две одинаковых — ставка возвращается.</p>
+              <div class="reels">
+                <div class="reel" id="r0">🍒</div><div class="reel" id="r1">🍋</div><div class="reel" id="r2">🔔</div>
+              </div>
+              <button id="s-go">Крутить 🎲</button>
+              <div class="res" id="s-res"></div>
+            </div>
+
+            <div class="game">
+              <h3>🎲 Кости</h3>
+              <p class="hint">Бросаем две кости. Угадай: меньше 7 или больше 7 — x2.3, ровно 7 — x5.5.</p>
+              <div class="dice" id="dice">⚀ ⚀</div>
+              <div class="row three">
+                <button class="mini eq" data-d="lo">⬇ Меньше 7</button>
+                <button class="mini plus" data-d="se">🎯 Ровно 7</button>
+                <button class="mini eq" data-d="hi">⬆ Больше 7</button>
+              </div>
+              <div class="res" id="d-res"></div>
+            </div>
+
+            <div class="game">
+              <h3>🎁 Три коробки</h3>
+              <p class="hint">В одной коробке приз x2.8, в двух пусто. Выбери одну.</p>
+              <div class="chests">
+                <button class="mini neutral chest" data-k="0">🎁</button>
+                <button class="mini neutral chest" data-k="1">🎁</button>
+                <button class="mini neutral chest" data-k="2">🎁</button>
+              </div>
+              <div class="res" id="k-res"></div>
+            </div>
+
+            <div class="game">
+              <h3>🪙 Орёл или решка</h3>
+              <p class="hint">Угадал — получаешь ставку x2. Не угадал — ставка сгорает.</p>
+              <div class="row" style="grid-template-columns:1fr 1fr">
+                <button class="mini eq" id="c-o">🦅 Орёл</button>
+                <button class="mini eq" id="c-p">🔢 Решка</button>
+              </div>
+              <div class="res" id="c-res"></div>
+            </div>
+          </div>
+
+          <div id="tab-shop" class="hidden">
+            <h3>🛍 Магазин Мехмеда</h3>
+            <p class="hint">Тратишь игровые деньги — получаешь награду.</p>
+            <div id="shoplist"></div>
+          </div>
+
+          <div id="tab-tasks" class="hidden">
+            <h3>📋 Задания</h3>
+            <p class="hint">Выполняй задания и получай деньги. Отправь фото или текст — админ проверит и начислит награду. Ежедневные задания можно делать каждый день.</p>
+            <div id="tasklist"></div>
+          </div>
+
+          <div id="tab-bots" class="hidden">
+            <div class="game">
+              <h3>🤖 Игры с ботами</h3>
+              <p class="hint">Ставишь деньги и играешь против бота. Победа — получаешь x2 (ставка + выигрыш). Ничья — ставка возвращается. Проигрыш — ставка сгорает.</p>
+              <input id="bbet" type="number" min="1" placeholder="Ставка">
+              <div class="chips" id="bchips"></div>
+            </div>
+
+            <div class="game">
+              <h3>✊ Камень · ножницы · бумага</h3>
+              <p class="hint">Выбери фигуру. Бот выбирает случайно.</p>
+              <div class="bshow" id="rps-show">❔ против ❔</div>
+              <div class="row three">
+                <button class="mini eq" data-r="0">✊ Камень</button>
+                <button class="mini eq" data-r="1">✌️ Ножницы</button>
+                <button class="mini eq" data-r="2">✋ Бумага</button>
+              </div>
+              <div class="res" id="rps-res"></div>
+            </div>
+
+            <div class="game">
+              <h3>❌ Крестики-нолики</h3>
+              <p class="hint">Ты играешь крестиками и ходишь первым. Три в ряд — победа x2.</p>
+              <div id="ttt"></div>
+              <button id="ttt-go">Начать игру</button>
+              <div class="res" id="ttt-res"></div>
+            </div>
+
+            <div class="game">
+              <h3>🎲 Дуэль кубиков</h3>
+              <p class="hint">Ты и бот бросаете по две кости. У кого сумма больше — тот победил.</p>
+              <div class="bshow" id="duel-show">⚀ ⚀ против ⚀ ⚀</div>
+              <button id="duel-go">Бросить кубики 🎲</button>
+              <div class="res" id="duel-res"></div>
+            </div>
+
+            <div class="game">
+              <h3>🔢 Угадай число бота</h3>
+              <p class="hint">Бот загадал число от 1 до 6. Угадаешь — выигрыш x5.</p>
+              <div class="nums" id="nums"></div>
+              <div class="res" id="g-res"></div>
+            </div>
+          </div>
+
+          <div id="tab-pvp" class="hidden">
+            <div id="pvp-start" class="game">
+              <h3>♟ Шахматы на деньги</h3>
+              <p class="hint">Вызови друга: оба вкладываете одинаковую ставку, победитель забирает всё. Ничья — ставки возвращаются. Играете за одним устройством, друг подтверждает вызов своим паролем.</p>
+              <input id="pvp-opp" placeholder="Логин соперника" autocomplete="off">
+              <input id="pvp-card" inputmode="numeric" placeholder="Номер карты соперника (16 цифр)" autocomplete="off">
+              <input id="pvp-bet" type="number" min="1" placeholder="Ставка с каждого">
+              <button onclick="startPvp()">Начать партию</button>
+              <div class="res" id="pvp-msg"></div>
+            </div>
+            <div id="pvp-game" class="game hidden">
+              <h3 id="pvp-title"></h3>
+              <p class="hint" id="pvp-turn" style="margin:0"></p>
+              <div id="pboard"></div>
+              <div class="row" style="grid-template-columns:1fr 1fr">
+                <button class="mini neutral" onclick="pvpResign()">🏳 Сдаться</button>
+                <button class="mini neutral" onclick="pvpDraw()">🤝 Ничья</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="game">
-        <h3>🎲 Кости</h3>
-        <p class="hint">Бросаем две кости. Угадай: меньше 7 или больше 7 — x2.3, ровно 7 — x5.5.</p>
-        <div class="dice" id="dice">⚀ ⚀</div>
-        <div class="row three">
-          <button class="mini eq" data-d="lo">⬇ Меньше 7</button>
-          <button class="mini plus" data-d="se">🎯 Ровно 7</button>
-          <button class="mini eq" data-d="hi">⬆ Больше 7</button>
-        </div>
-        <div class="res" id="d-res"></div>
-      </div>
-
-      <div class="game">
-        <h3>🎁 Три коробки</h3>
-        <p class="hint">В одной коробке приз x2.8, в двух пусто. Выбери одну.</p>
-        <div class="chests">
-          <button class="mini neutral chest" data-k="0">🎁</button>
-          <button class="mini neutral chest" data-k="1">🎁</button>
-          <button class="mini neutral chest" data-k="2">🎁</button>
-        </div>
-        <div class="res" id="k-res"></div>
-      </div>
-
-      <div class="game">
-        <h3>🪙 Орёл или решка</h3>
-        <p class="hint">Угадал — получаешь ставку x2. Не угадал — ставка сгорает.</p>
-        <div class="row" style="grid-template-columns:1fr 1fr">
-          <button class="mini eq" id="c-o">🦅 Орёл</button>
-          <button class="mini eq" id="c-p">🔢 Решка</button>
-        </div>
-        <div class="res" id="c-res"></div>
-      </div>
+      <button class="danger mlogout" onclick="logout()">Выйти</button>
     </div>
-
-    <div id="tab-shop" class="hidden">
-      <h3>🛍 Магазин Мехмеда</h3>
-      <p class="hint">Тратишь игровые деньги — получаешь награду.</p>
-      <div id="shoplist"></div>
-    </div>
-
-    <div id="tab-pvp" class="hidden">
-      <div id="pvp-start" class="game">
-        <h3>♟ Шахматы на деньги</h3>
-        <p class="hint">Вызови друга: оба вкладываете одинаковую ставку, победитель забирает всё. Ничья — ставки возвращаются. Играете за одним устройством, друг подтверждает вызов своим паролем.</p>
-        <input id="pvp-opp" placeholder="Логин соперника" autocomplete="off">
-        <input id="pvp-card" inputmode="numeric" placeholder="Номер карты соперника (16 цифр)" autocomplete="off">
-        <input id="pvp-bet" type="number" min="1" placeholder="Ставка с каждого">
-        <button onclick="startPvp()">Начать партию</button>
-        <div class="res" id="pvp-msg"></div>
-      </div>
-      <div id="pvp-game" class="game hidden">
-        <h3 id="pvp-title"></h3>
-        <p class="hint" id="pvp-turn" style="margin:0"></p>
-        <div id="pboard"></div>
-        <div class="row" style="grid-template-columns:1fr 1fr">
-          <button class="mini neutral" onclick="pvpResign()">🏳 Сдаться</button>
-          <button class="mini neutral" onclick="pvpDraw()">🤝 Ничья</button>
-        </div>
-      </div>
-    </div>
-
-    <button class="danger" onclick="logout()">Выйти</button>
   </section>
 
   <!-- АДМИН -->
@@ -366,11 +619,61 @@ button:active{transform:translateY(0) scale(.98)}
     </div>
 
     <div class="box">
+      <h3>📣 Объявление всем ученикам</h3>
+      <p class="hint">Сообщение появится в кабинете каждого ученика.</p>
+      <input id="a-notice" maxlength="240" placeholder="Например: завтра выдаю награды">
+      <div class="row" style="grid-template-columns:1fr 1fr">
+        <button onclick="adminNoticeSave()">Опубликовать</button>
+        <button class="secondary" onclick="adminNoticeClear()">Убрать объявление</button>
+      </div>
+      <div id="a-notice-preview" class="hint"></div>
+    </div>
+
+    <div class="box">
+      <h3>🔎 Быстрое управление учениками</h3>
+      <p class="hint">Поиск по логину или номеру карты.</p>
+      <input id="a-search" placeholder="Найти ученика..." oninput="renderAdminAccounts()">
+    </div>
+
+    <div class="box">
+      <h3>✅ Проверка заданий <span class="tbadge" id="a-rcount">0</span></h3>
+      <p class="hint">Здесь ученики присылают выполненные задания. Принял — деньги сразу приходят ученику.</p>
+      <div id="a-review"></div>
+      <button class="secondary" onclick="adminCleanSubs()">🧹 Очистить старые проверенные</button>
+    </div>
+
+    <div class="box">
+      <h3>📋 Задания: добавить</h3>
+      <p class="hint">Придумай задание и награду. Ученики увидят его во вкладке «Задания».</p>
+      <input id="tk-icon" placeholder="Эмодзи (например 📸)" maxlength="4" autocomplete="off">
+      <input id="tk-title" placeholder="Название (например: Сфоткай свою тетрадь)" autocomplete="off">
+      <input id="tk-desc" placeholder="Что нужно сделать (необязательно)" autocomplete="off">
+      <input id="tk-reward" type="number" min="1" placeholder="Награда в игровых сумах">
+      <label class="chk"><input type="checkbox" id="tk-daily" checked> Повторять каждый день</label>
+      <label class="chk"><input type="checkbox" id="tk-photo"> Обязательно прислать фото</label>
+      <button onclick="adminTaskAdd()">Добавить задание</button>
+      <h3 style="margin-top:18px">Все задания</h3>
+      <div id="a-tasks"></div>
+    </div>
+
+    <div class="box">
       <h3>➕ Новый счёт ученика</h3>
       <input id="n-name" placeholder="Логин ученика" autocomplete="off">
       <input id="n-pass" placeholder="Пароль ученика (минимум 4 символа)" autocomplete="off">
       <input id="n-bal" type="number" min="0" placeholder="Сколько денег (в сумах)">
       <button onclick="adminCreate()">Создать счёт</button>
+    </div>
+
+    <div class="box">
+      <h3>🛍 Магазин: добавить вещь</h3>
+      <p class="hint">Вещь сразу появится в магазине у всех учеников.</p>
+      <input id="sh-icon" placeholder="Эмодзи (например 🍫)" maxlength="4" autocomplete="off">
+      <input id="sh-title" placeholder="Название вещи" autocomplete="off">
+      <input id="sh-desc" placeholder="Описание (необязательно)" autocomplete="off">
+      <input id="sh-price" type="number" min="1" placeholder="Цена в игровых сумах">
+      <button onclick="adminShopAdd()">Добавить в магазин</button>
+      <h3 style="margin-top:18px">Что сейчас в магазине</h3>
+      <div id="a-shop"></div>
     </div>
 
     <h3>Все счета</h3>
@@ -422,6 +725,72 @@ const fmt = n => n.toLocaleString("ru-RU") + " сум";
 const save = () => { localStorage.setItem(KEY, JSON.stringify(users)); dbPush(); };
 const PLUS = ["deposit", "in", "bonus"];
 
+/* магазин: вещи хранятся в базе, админ добавляет их сам */
+const SHOP_KEY = "nexus_shop_v1";
+function normShop(o) {
+  const raw = o && o.items ? (Array.isArray(o.items) ? o.items : Object.values(o.items)) : [];
+  return raw.filter(i => i && typeof i === "object" && i.title && Number(i.price) > 0)
+    .map(i => ({ icon: String(i.icon || "🎁"), title: String(i.title), desc: String(i.desc || ""), price: Number(i.price) }));
+}
+let shop = SHOP.slice();
+try { const st = JSON.parse(localStorage.getItem(SHOP_KEY) || "null"); if (st) shop = normShop(st); } catch (e) {}
+function shopSave() {
+  const o = { v: 1, items: shop };
+  try { localStorage.setItem(SHOP_KEY, JSON.stringify(o)); } catch (e) {}
+  dirtyUntil = Date.now() + 2500;
+  fetch(DB + "/shop.json", { method: "PUT", body: JSON.stringify(o) }).catch(() => dbStatus(false));
+}
+
+/* задания: список хранится в базе, ответы учеников — отдельно (фото в /proofs) */
+const TASKS_KEY = "nexus_tasks_v1";
+function normTasks(o) {
+  const raw = o && o.items ? (Array.isArray(o.items) ? o.items : Object.values(o.items)) : [];
+  return raw.filter(i => i && typeof i === "object" && i.id && i.title && Number(i.reward) > 0)
+    .map(i => ({ id: String(i.id), icon: String(i.icon || "📋"), title: String(i.title), desc: String(i.desc || ""),
+      reward: Number(i.reward), daily: !!i.daily, photo: !!i.photo }));
+}
+function normSubs(o) {
+  return Object.values(o || {}).filter(x => x && typeof x === "object" && x.id && x.user && x.task);
+}
+let tasks = [];
+try { const st = JSON.parse(localStorage.getItem(TASKS_KEY) || "null"); if (st) tasks = normTasks(st); } catch (e) {}
+let subs = {};
+function tasksSave() {
+  const o = { v: 1, items: tasks };
+  try { localStorage.setItem(TASKS_KEY, JSON.stringify(o)); } catch (e) {}
+  dirtyUntil = Date.now() + 2500;
+  fetch(DB + "/tasks.json", { method: "PUT", body: JSON.stringify(o) }).catch(() => dbStatus(false));
+}
+function dbPut(path, val) {
+  dirtyUntil = Date.now() + 2500;
+  return fetch(DB + path + ".json", { method: "PUT", body: JSON.stringify(val) })
+    .then(r => { if (!r.ok) throw new Error("db"); });
+}
+function dayKey() {
+  const d = new Date(), z = n => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate());
+}
+function compress(file, max, q) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, max / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * k)), h = Math.max(1, Math.round(img.height * k));
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        res(c.toDataURL("image/jpeg", q));
+      };
+      img.onerror = () => rej(new Error("img"));
+      img.src = fr.result;
+    };
+    fr.onerror = () => rej(new Error("file"));
+    fr.readAsDataURL(file);
+  });
+}
+
 function toast(text, type = "ok") {
   const t = document.createElement("div");
   t.className = "toast " + type;
@@ -470,6 +839,7 @@ function pText(text) { const p = document.createElement("p"); p.textContent = te
 /* ---------- база данных Firebase (общая для всех устройств) ---------- */
 const DB = "https://banc-cd0e5-default-rtdb.firebaseio.com";
 let dirtyUntil = 0, inflight = 0, lastRaw = null, synced = {}, dbOk = null, pendingRender = false;
+let globalNotice = "";
 
 function normUsers(o) {
   const r = {};
@@ -516,18 +886,23 @@ function applyRemote() {
   else if (session) {
     if (!has(session)) return render();
     renderStudent();
+    if (!$("tab-shop").classList.contains("hidden")) drawShop();
+    if (!$("tab-tasks").classList.contains("hidden")) drawTasks();
     if (!$("tab-pvp").classList.contains("hidden")) drawPvp();
   }
 }
 async function dbPoll(first) {
   if (inflight || Date.now() < dirtyUntil || (document.hidden && !first)) return;
   try {
-    const r = await fetch(DB + "/.json");
-    if (!r.ok) throw new Error("db");
-    const text = await r.text();
+    const keys = ["users", "pvp", "shop", "tasks", "subs", "notice"];
+    const rs = await Promise.all(keys.map(k => fetch(DB + "/" + k + ".json")));
+    if (rs.some(r => !r.ok)) throw new Error("db");
+    const texts = await Promise.all(rs.map(r => r.text()));
+    const text = texts.join("|");
     if (inflight || Date.now() < dirtyUntil) return;
     dbStatus(true);
-    const data = JSON.parse(text) || {};
+    const data = {};
+    keys.forEach((k, i) => { data[k] = JSON.parse(texts[i]); });
     if (first && !data.users && Object.keys(users).length) { synced = {}; dbPush(); return; }
     if (text === lastRaw) return;
     lastRaw = text;
@@ -536,6 +911,12 @@ async function dbPoll(first) {
     Object.keys(users).forEach(n => { synced[n] = JSON.stringify(users[n]); });
     try { localStorage.setItem(KEY, JSON.stringify(users)); } catch (e) {}
     if (data.pvp) localStorage.setItem(PVP_KEY, JSON.stringify(data.pvp)); else localStorage.removeItem(PVP_KEY);
+    tasks = data.tasks ? normTasks(data.tasks) : tasks;
+    if (data.tasks) { try { localStorage.setItem(TASKS_KEY, JSON.stringify(data.tasks)); } catch (e) {} }
+    subs = {};
+    normSubs(data.subs).forEach(x => { subs[x.id] = x; });
+    globalNotice = typeof data.notice === "string" ? data.notice : "";
+    if (data.shop) { shop = normShop(data.shop); try { localStorage.setItem(SHOP_KEY, JSON.stringify(data.shop)); } catch (e) {} }
     applyRemote();
   } catch (e) { dbStatus(false); }
 }
@@ -554,6 +935,7 @@ function login() {
     const acc = name ? (has(name) ? name : null) : byCard;
     if (!acc || (name && card && byCard !== name)) return toast("Неверный логин или номер карты", "err");
     if (users[acc].password !== pass) return toast("Неверный пароль", "err");
+    if (users[acc].blocked) return toast("Аккаунт временно заблокирован. Обратись к администратору.", "err");
     session = acc;
   }
   sessionStorage.setItem("nexus_session", session);
@@ -565,6 +947,7 @@ function login() {
 }
 
 function logout() {
+  tttOn = false;
   session = null;
   sessionStorage.removeItem("nexus_session");
   render();
@@ -580,20 +963,24 @@ function render() {
   av.classList.remove("admin");
 
   if (session === "__admin__") {
+    document.body.className = "mode-admin";
     $("admin").classList.remove("hidden");
     av.classList.remove("hidden");
     av.classList.add("admin");
     av.textContent = "A";
     renderAdmin();
   } else if (session && has(session)) {
+    document.body.className = "mode-student";
     $("bank").classList.remove("hidden");
     av.classList.remove("hidden");
     av.textContent = session[0].toUpperCase();
+    $("avatar2").textContent = session[0].toUpperCase();
     switchTab("send");
     renderStudent();
   } else {
     session = null;
     sessionStorage.removeItem("nexus_session");
+    document.body.className = "mode-auth";
     $("auth").classList.remove("hidden");
   }
 }
@@ -647,9 +1034,16 @@ function findUser(v) {
 function renderStudent() {
   const u = users[session];
   $("owner").textContent = session;
+  $("sname").textContent = session;
+  $("sbal").textContent = fmt(u.balance);
   $("cardowner").textContent = session.toUpperCase();
   $("balance").textContent = fmt(u.balance);
   $("cardnum").textContent = showCard ? u.card.replace(/(\d{4})(?=\d)/g, "$1 ") : "•••• •••• •••• " + u.card.slice(-4);
+  $("student-note").textContent = u.message ? "📩 " + u.message : (globalNotice ? "📣 " + globalNotice : "Сообщений от администратора пока нет.");
+  const gifts = Array.isArray(u.gifts) ? u.gifts : [];
+  $("student-gifts").textContent = gifts.length ? "🎁 Получено: " + gifts.join(" · ") : "Подарков пока нет.";
+  const badges = Array.isArray(u.badges) ? u.badges : [];
+  $("student-badges").textContent = badges.length ? "🏅 Награды: " + badges.join(" · ") : "";
 
   let inc = 0, exp = 0;
   u.history.forEach(h => { if (PLUS.includes(h.type)) inc += h.amount; else exp += h.amount; });
@@ -667,9 +1061,10 @@ function renderStudent() {
 }
 
 function switchTab(t) {
-  ["send", "hist", "casino", "shop", "pvp"].forEach(x => $("tab-" + x).classList.toggle("hidden", x !== t));
+  ["send", "hist", "tasks", "casino", "shop", "bots", "pvp"].forEach(x => $("tab-" + x).classList.toggle("hidden", x !== t));
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
   if (t === "shop") drawShop();
+  if (t === "tasks") drawTasks();
   if (t === "pvp") drawPvp();
 }
 document.querySelectorAll(".tab").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
@@ -685,6 +1080,8 @@ function transfer() {
   const n = parseAmount($("amount2").value, false);
   if (n === null) return toast("Введи целую положительную сумму", "err");
   if (!has(to)) return toast("Получатель не найден", "err");
+  if (users[session].blocked) return toast("Аккаунт ограничен администратором", "err");
+  if (users[to].blocked) return toast("Перевод этому аккаунту временно недоступен", "err");
   if (to === session) return toast("Нельзя переводить самому себе", "err");
   if (n > users[session].balance) return toast("Недостаточно средств!", "err");
 
@@ -717,6 +1114,7 @@ $("betmax").textContent = "Максимум — всё, что есть на т�
 })();
 
 function checkBet() {
+  if (session && has(session) && users[session].blocked) { toast("Аккаунт ограничен администратором", "err"); return null; }
   if (busy) return null;
   const n = parseAmount($("bet").value, false);
   if (n === null) { toast("Введи целую положительную ставку", "err"); return null; }
@@ -859,7 +1257,8 @@ document.querySelectorAll("[data-k]").forEach(btn => btn.onclick = () => {
 function drawShop() {
   const box = $("shoplist");
   box.innerHTML = "";
-  SHOP.forEach(it => {
+  if (!shop.length) box.innerHTML = '<div class="empty">В магазине пока пусто</div>';
+  shop.forEach(it => {
     const row = document.createElement("div");
     row.className = "shopitem";
     const ic = document.createElement("div");
@@ -905,17 +1304,69 @@ function miniBtn(text, cls, fn) {
   return b;
 }
 
+function renderAdminShop() {
+  const box = $("a-shop");
+  box.innerHTML = "";
+  if (!shop.length) { box.innerHTML = '<div class="empty">Магазин пуст. Добавь первую вещь выше 👆</div>'; return; }
+  shop.forEach((it, idx) => {
+    const row = document.createElement("div");
+    row.className = "shopitem";
+    const ic = document.createElement("div");
+    ic.className = "big"; ic.textContent = it.icon;
+    const info = document.createElement("div");
+    info.className = "info";
+    const t = document.createElement("b"); t.textContent = it.title;
+    const d = document.createElement("small"); d.textContent = it.desc;
+    const p = document.createElement("div"); p.className = "price"; p.textContent = fmt(it.price);
+    info.append(t, d, p);
+    const del = document.createElement("button");
+    del.className = "danger"; del.textContent = "Удалить";
+    del.onclick = () => openModal("Убрать из магазина?", [pText("«" + it.title + "» исчезнет из магазина у всех.")], [
+      { text: "Отмена", cls: "secondary" },
+      { text: "Убрать", cls: "danger", fn: () => { shop.splice(idx, 1); shopSave(); renderAdminShop(); toast("Вещь убрана"); } }
+    ]);
+    row.append(ic, info, del);
+    box.appendChild(row);
+  });
+}
+
+function adminShopAdd() {
+  const icon = $("sh-icon").value.trim() || "🎁";
+  const title = $("sh-title").value.trim();
+  const desc = $("sh-desc").value.trim();
+  const price = parseAmount($("sh-price").value, false);
+  if (!title) return toast("Введи название вещи", "err");
+  if (price === null) return toast("Цена — целое число больше нуля", "err");
+  shop.push({ icon, title, desc, price });
+  shopSave();
+  ["sh-icon", "sh-title", "sh-desc", "sh-price"].forEach(i => $(i).value = "");
+  renderAdminShop();
+  toast("Добавлено в магазин ✅ " + title);
+}
+
 function renderAdmin() {
+  if ($("a-notice-preview")) $("a-notice-preview").textContent = globalNotice ? "Сейчас опубликовано: " + globalNotice : "Объявление не опубликовано.";
+  renderAdminShop();
+  renderAdminTasks();
+  renderAdminReview();
   const names = Object.keys(users).sort((a, b) => a.localeCompare(b, "ru"));
   let total = 0;
   names.forEach(n => total += users[n].balance);
   $("a-count").textContent = names.length;
   $("a-total").textContent = fmt(total);
 
+  renderAdminAccounts();
+}
+
+function renderAdminAccounts() {
   const box = $("accounts");
+  if (!box) return;
+  const query = ($("a-search")?.value || "").trim().toLowerCase();
+  const names = Object.keys(users).sort((a, b) => a.localeCompare(b, "ru"))
+    .filter(n => n.toLowerCase().includes(query) || String(users[n].card || "").includes(query.replace(/\\s/g, "")));
   box.innerHTML = "";
   if (!names.length) {
-    box.innerHTML = '<div class="empty">Пока нет ни одного счёта.<br>Создай первый выше 👆</div>';
+    box.innerHTML = '<div class="empty">Ничего не найдено.</div>';
     return;
   }
 
@@ -929,7 +1380,7 @@ function renderAdmin() {
     const left = document.createElement("div");
     const nm = document.createElement("div");
     nm.className = "acc-name";
-    nm.textContent = name;
+    nm.textContent = name + (u.blocked ? " · ⛔ ограничен" : "");
     const pw = document.createElement("div");
     pw.className = "acc-pass";
     pw.textContent = "Пароль: " + u.password;
@@ -968,9 +1419,94 @@ function renderAdmin() {
     r3.className = "row";
     r3.append(miniBtn("🍀 Удача в казино: " + (u.luck || 0) + "%", "plus", () => adminLuck(name)));
 
-    acc.append(topRow, inp, r1, r2, r3);
+    const r4 = document.createElement("div");
+    r4.className = "row three";
+    r4.append(
+      miniBtn(u.blocked ? "🔓 Разблокировать" : "⛔ Ограничить", "neutral", () => adminBlock(name)),
+      miniBtn("🎁 Выдать подарок", "plus", () => adminGift(name)),
+      miniBtn("📩 Сообщение", "neutral", () => adminMessage(name))
+    );
+    const r5 = document.createElement("div");
+    r5.className = "row";
+    r5.append(miniBtn("🏅 Выдать награду", "eq", () => adminBadge(name)));
+
+    acc.append(topRow, inp, r1, r2, r3, r4, r5);
     box.appendChild(acc);
   });
+}
+
+async function adminNoticeSave() {
+  const msg = $("a-notice").value.trim();
+  if (!msg) return toast("Сначала напиши объявление", "err");
+  try {
+    await dbPut("/notice", msg);
+    globalNotice = msg;
+    $("a-notice-preview").textContent = "Сейчас опубликовано: " + msg;
+    toast("Объявление опубликовано всем ученикам ✅");
+  } catch (e) { toast("Не удалось сохранить объявление", "err"); }
+}
+async function adminNoticeClear() {
+  try {
+    await dbPut("/notice", "");
+    globalNotice = "";
+    $("a-notice").value = "";
+    $("a-notice-preview").textContent = "Объявление удалено.";
+    toast("Объявление убрано");
+  } catch (e) { toast("Не удалось убрать объявление", "err"); }
+}
+function adminBlock(name) {
+  const next = !users[name].blocked;
+  openModal(next ? "Ограничить аккаунт?" : "Разблокировать аккаунт?",
+    [pText(next ? "Ученик " + name + " не сможет войти и переводить средства." : "Ученик " + name + " снова сможет войти.")],
+    [{text:"Отмена",cls:"secondary"},{text:next?"Ограничить":"Разблокировать",fn:()=>{
+      users[name].blocked = next;
+      save(); renderAdmin();
+      toast(next ? "Аккаунт ограничен" : "Аккаунт разблокирован");
+    }}]);
+}
+function adminGift(name) {
+  const inp = document.createElement("input");
+  inp.placeholder = "Название подарка";
+  openModal("Выдать подарок: " + name, [inp], [
+    {text:"Отмена",cls:"secondary"},
+    {text:"Выдать",fn:()=>{
+      const value = inp.value.trim();
+      if (!value) { toast("Введи название подарка","err"); return false; }
+      users[name].gifts = Array.isArray(users[name].gifts) ? users[name].gifts : [];
+      users[name].gifts.push(value.slice(0,60));
+      save(); renderAdmin();
+      toast("Подарок выдан 🎁");
+    }}
+  ]);
+}
+function adminMessage(name) {
+  const inp = document.createElement("input");
+  inp.maxLength = 240;
+  inp.value = users[name].message || "";
+  inp.placeholder = "Сообщение ученику";
+  openModal("Сообщение для " + name, [inp], [
+    {text:"Отмена",cls:"secondary"},
+    {text:"Сохранить",fn:()=>{
+      users[name].message = inp.value.trim().slice(0,240);
+      save(); renderAdmin();
+      toast("Сообщение сохранено");
+    }}
+  ]);
+}
+function adminBadge(name) {
+  const inp = document.createElement("input");
+  inp.placeholder = "Название награды, например VIP";
+  openModal("Выдать награду: " + name, [inp], [
+    {text:"Отмена",cls:"secondary"},
+    {text:"Выдать",fn:()=>{
+      const value = inp.value.trim();
+      if (!value) { toast("Введи название награды","err"); return false; }
+      users[name].badges = Array.isArray(users[name].badges) ? users[name].badges : [];
+      if (!users[name].badges.includes(value)) users[name].badges.push(value.slice(0,40));
+      save(); renderAdmin();
+      toast("Награда выдана 🏅");
+    }}
+  ]);
 }
 
 function adminLuck(name) {
@@ -1004,7 +1540,7 @@ function adminCreate() {
   if (pass.length < 4) return toast("Пароль — минимум 4 символа", "err");
   if (bal === null) return toast("Сумма должна быть целым числом", "err");
 
-  users[name] = { password: pass, balance: bal, card: genCard(), history: [] };
+  users[name] = { password: pass, balance: bal, card: genCard(), history: [], gifts: [], badges: [], blocked: false, message: "" };
   log(name, "bonus", bal, bal > 0 ? "Счёт открыт администратором" : "Счёт открыт");
   save();
   $("n-name").value = "";
@@ -1196,6 +1732,352 @@ function pvpFinish(winner, text) {
   show("pvp-msg", msg, !!winner);
   toast(msg);
 }
+
+/* ---------- задания ---------- */
+function taskState(t) {
+  const day = dayKey();
+  const mine = Object.values(subs).filter(x => x.user === session && x.task === t.id && (!t.daily || x.day === day));
+  if (mine.some(x => x.status === "ok")) return "ok";
+  if (mine.some(x => x.status === "pending")) return "pending";
+  if (mine.length) return "no";
+  return null;
+}
+function drawTasks() {
+  const box = $("tasklist");
+  box.innerHTML = "";
+  if (!tasks.length) { box.innerHTML = '<div class="empty">Заданий пока нет. Загляни позже 🙂</div>'; return; }
+  tasks.forEach(t => {
+    const st = taskState(t);
+    const row = document.createElement("div");
+    row.className = "shopitem";
+    const ic = document.createElement("div");
+    ic.className = "big"; ic.textContent = t.icon;
+    const info = document.createElement("div");
+    info.className = "info";
+    const b = document.createElement("b"); b.textContent = t.title;
+    const d = document.createElement("small");
+    d.textContent = (t.desc ? t.desc + " · " : "") + (t.daily ? "каждый день" : "один раз") + (t.photo ? " · нужно фото 📷" : "");
+    const pr = document.createElement("div"); pr.className = "price"; pr.textContent = "Награда: +" + fmt(t.reward);
+    info.append(b, d, pr);
+    if (st) {
+      const s = document.createElement("div");
+      s.className = "tstat";
+      s.textContent = st === "ok" ? (t.daily ? "✅ Выполнено сегодня. Приходи завтра!" : "✅ Выполнено")
+        : st === "pending" ? "⏳ На проверке у админа" : "❌ Отклонено — попробуй ещё раз";
+      s.style.color = st === "ok" ? "var(--green)" : st === "pending" ? "var(--gold)" : "var(--red)";
+      info.appendChild(s);
+    }
+    row.append(ic, info);
+    if (st !== "ok" && st !== "pending") {
+      const btn = document.createElement("button");
+      btn.textContent = "Выполнить";
+      btn.onclick = () => openTask(t);
+      row.appendChild(btn);
+    }
+    box.appendChild(row);
+  });
+}
+let sending = false;
+function openTask(t) {
+  const tx = document.createElement("input");
+  tx.placeholder = "Комментарий (что ты сделал)"; tx.autocomplete = "off";
+  const fi = document.createElement("input");
+  fi.type = "file"; fi.accept = "image/*";
+  openModal(t.icon + " " + t.title, [
+    pText((t.desc || "") + " Награда: +" + fmt(t.reward) + "."),
+    pText(t.photo ? "Нужно прикрепить фото 📷" : "Фото можно прикрепить по желанию."),
+    tx, fi
+  ], [
+    { text: "Отмена", cls: "secondary" },
+    { text: "Отправить", fn: () => {
+        const file = fi.files[0], text = tx.value.trim();
+        if (sending) { toast("Подожди, отправляю…", "err"); return false; }
+        if (t.photo && !file) { toast("Для этого задания нужно фото", "err"); return false; }
+        if (!file && !text) { toast("Добавь фото или комментарий", "err"); return false; }
+        if (taskState(t) === "ok" || taskState(t) === "pending") { toast("Уже отправлено", "err"); return false; }
+        submitProof(t, text, file);
+    } }
+  ]);
+}
+async function submitProof(t, text, file) {
+  sending = true;
+  toast("Отправляю…");
+  const id = Date.now().toString(36) + rnd(1000000).toString(36);
+  const sub = { id, task: t.id, title: t.title, reward: t.reward, user: session, text, ts: Date.now(),
+    day: dayKey(), status: "pending", photo: !!file };
+  try {
+    if (file) await dbPut("/proofs/" + id, await compress(file, 720, 0.6));
+    await dbPut("/subs/" + id, sub);
+    subs[id] = sub;
+    toast("Отправлено на проверку ✅");
+    if (session === sub.user && !$("tab-tasks").classList.contains("hidden")) drawTasks();
+  } catch (e) {
+    toast("Не получилось отправить. Проверь интернет и фото", "err");
+  }
+  sending = false;
+}
+
+function renderAdminTasks() {
+  const box = $("a-tasks");
+  box.innerHTML = "";
+  if (!tasks.length) { box.innerHTML = '<div class="empty">Заданий нет. Добавь первое выше 👆</div>'; return; }
+  tasks.forEach((t, idx) => {
+    const row = document.createElement("div");
+    row.className = "shopitem";
+    const ic = document.createElement("div");
+    ic.className = "big"; ic.textContent = t.icon;
+    const info = document.createElement("div");
+    info.className = "info";
+    const b = document.createElement("b"); b.textContent = t.title;
+    const d = document.createElement("small");
+    d.textContent = (t.desc ? t.desc + " · " : "") + (t.daily ? "каждый день" : "один раз") + (t.photo ? " · с фото" : "");
+    const pr = document.createElement("div"); pr.className = "price"; pr.textContent = "+" + fmt(t.reward);
+    info.append(b, d, pr);
+    const del = document.createElement("button");
+    del.className = "danger"; del.textContent = "Удалить";
+    del.onclick = () => openModal("Удалить задание?", [pText("«" + t.title + "» пропадёт у всех учеников.")], [
+      { text: "Отмена", cls: "secondary" },
+      { text: "Удалить", cls: "danger", fn: () => { tasks.splice(idx, 1); tasksSave(); renderAdminTasks(); toast("Задание удалено"); } }
+    ]);
+    row.append(ic, info, del);
+    box.appendChild(row);
+  });
+}
+function adminTaskAdd() {
+  const icon = $("tk-icon").value.trim() || "📋";
+  const title = $("tk-title").value.trim();
+  const desc = $("tk-desc").value.trim();
+  const reward = parseAmount($("tk-reward").value, false);
+  if (!title) return toast("Введи название задания", "err");
+  if (reward === null) return toast("Награда — целое число больше нуля", "err");
+  tasks.push({ id: Date.now().toString(36) + rnd(1000).toString(36), icon, title, desc, reward,
+    daily: $("tk-daily").checked, photo: $("tk-photo").checked });
+  tasksSave();
+  ["tk-icon", "tk-title", "tk-desc", "tk-reward"].forEach(i => $(i).value = "");
+  renderAdminTasks();
+  toast("Задание добавлено ✅ " + title);
+}
+
+function renderAdminReview() {
+  const box = $("a-review");
+  const pend = Object.values(subs).filter(x => x.status === "pending").sort((a, b) => a.ts - b.ts);
+  $("a-rcount").textContent = pend.length;
+  box.innerHTML = "";
+  if (!pend.length) { box.innerHTML = '<div class="empty">Новых заданий на проверку нет</div>'; return; }
+  pend.forEach(sb => {
+    const card = document.createElement("div");
+    card.className = "acc";
+    card.style.marginBottom = "10px";
+    const top = document.createElement("div");
+    top.className = "acc-top";
+    const left = document.createElement("div");
+    const nm = document.createElement("div");
+    nm.className = "acc-name"; nm.textContent = sb.user + " — " + sb.title;
+    const tm = document.createElement("div");
+    tm.className = "acc-pass"; tm.textContent = new Date(sb.ts).toLocaleString("ru-RU");
+    left.append(nm, tm);
+    if (sb.text) {
+      const tx = document.createElement("div");
+      tx.className = "acc-pass"; tx.style.color = "var(--text)"; tx.textContent = "Комментарий: " + sb.text;
+      left.appendChild(tx);
+    }
+    const rw = document.createElement("div");
+    rw.className = "acc-bal"; rw.textContent = "+" + fmt(sb.reward);
+    top.append(left, rw);
+    const r = document.createElement("div");
+    r.className = "row three";
+    r.append(
+      miniBtn(sb.photo ? "📷 Фото" : "— нет фото", "neutral", () => { if (sb.photo) adminProof(sb); }),
+      miniBtn("✅ Принять", "plus", () => adminReview(sb, true)),
+      miniBtn("❌ Отклонить", "minus", () => adminReview(sb, false))
+    );
+    card.append(top, r);
+    box.appendChild(card);
+  });
+}
+async function adminProof(sb) {
+  try {
+    const r = await fetch(DB + "/proofs/" + sb.id + ".json");
+    const data = await r.json();
+    if (!data) return toast("Фото не найдено", "err");
+    const img = document.createElement("img");
+    img.className = "proofimg"; img.src = data;
+    openModal("Фото от " + sb.user, [img], [{ text: "Закрыть", cls: "secondary" }]);
+    $("modal").querySelector(".mbtns").style.gridTemplateColumns = "1fr";
+  } catch (e) { toast("Не удалось загрузить фото", "err"); }
+}
+async function adminReview(sb, ok) {
+  try {
+    const r = await fetch(DB + "/subs/" + sb.id + ".json");
+    const cur = await r.json();
+    if (!cur || cur.status !== "pending") { toast("Это задание уже проверено", "err"); return; }
+  } catch (e) { return toast("Нет связи с базой", "err"); }
+  if (ok) {
+    if (!has(sb.user)) return toast("Такого ученика уже нет", "err");
+    users[sb.user].balance += sb.reward;
+    log(sb.user, "bonus", sb.reward, "Задание: " + sb.title);
+    save();
+  }
+  sb.status = ok ? "ok" : "no";
+  sb.done = Date.now();
+  try {
+    await dbPut("/subs/" + sb.id, sb);
+    if (sb.photo) fetch(DB + "/proofs/" + sb.id + ".json", { method: "DELETE" }).catch(() => {});
+  } catch (e) { dbStatus(false); }
+  renderAdmin();
+  toast(ok ? "Принято ✅ " + sb.user + " получил " + fmt(sb.reward) : "Отклонено");
+}
+function adminCleanSubs() {
+  const day = dayKey(), patch = {};
+  Object.values(subs).forEach(x => { if (x.status !== "pending" && x.day !== day) patch[x.id] = null; });
+  const ids = Object.keys(patch);
+  if (!ids.length) return toast("Чистить нечего");
+  dirtyUntil = Date.now() + 2500;
+  fetch(DB + "/subs.json", { method: "PATCH", body: JSON.stringify(patch) })
+    .then(r => { if (!r.ok) throw new Error("db"); ids.forEach(i => delete subs[i]); renderAdmin(); toast("Очищено: " + ids.length); })
+    .catch(() => toast("Не получилось очистить", "err"));
+}
+
+/* ---------- игры с ботами ---------- */
+[10000, 50000, 100000, 500000].forEach(v => {
+  const b = document.createElement("button");
+  b.className = "secondary"; b.textContent = v.toLocaleString("ru-RU");
+  b.onclick = () => { $("bbet").value = v; };
+  $("bchips").appendChild(b);
+});
+(() => {
+  const b = document.createElement("button");
+  b.className = "secondary"; b.textContent = "Всё";
+  b.onclick = () => { $("bbet").value = users[session].balance; };
+  $("bchips").appendChild(b);
+})();
+function bCheck() {
+  if (session && has(session) && users[session].blocked) { toast("Аккаунт ограничен администратором", "err"); return null; }
+  if (busy) return null;
+  const n = parseAmount($("bbet").value, false);
+  if (n === null) { toast("Введи целую положительную ставку", "err"); return null; }
+  if (n > users[session].balance) { toast("Недостаточно средств!", "err"); return null; }
+  return n;
+}
+
+/* камень-ножницы-бумага */
+const RPS = ["✊", "✌️", "✋"];
+document.querySelectorAll("[data-r]").forEach(btn => btn.onclick = () => {
+  const n = bCheck(); if (n === null) return;
+  busy = true;
+  const me = Number(btn.dataset.r), bot = rnd(3);
+  const win = (me === 0 && bot === 1) || (me === 1 && bot === 2) || (me === 2 && bot === 0);
+  const mult = me === bot ? 1 : win ? 2 : 0;
+  const p = payout(n, mult, mult === 2 ? "Бот: камень-ножницы-бумага, победа" : mult === 1 ? "Бот: камень-ножницы-бумага, ничья" : "Бот: камень-ножницы-бумага, поражение", 500);
+  $("rps-show").textContent = RPS[me] + " против " + RPS[bot];
+  report("rps-res", p, mult === 2 ? "Ты победил!" : mult === 1 ? "Ничья." : "Бот победил.");
+  setTimeout(() => { busy = false; }, 600);
+});
+
+/* дуэль кубиков */
+$("duel-go").onclick = () => {
+  const n = bCheck(); if (n === null) return;
+  busy = true;
+  const a = [rnd(6), rnd(6)], b = [rnd(6), rnd(6)];
+  const sa = a[0] + a[1] + 2, sb = b[0] + b[1] + 2;
+  const mult = sa > sb ? 2 : sa === sb ? 1 : 0;
+  const p = payout(n, mult, mult === 2 ? "Бот: дуэль кубиков, победа" : mult === 1 ? "Бот: дуэль кубиков, ничья" : "Бот: дуэль кубиков, поражение", 1100);
+  show("duel-res", "", null);
+  let t = 0;
+  const timer = setInterval(() => {
+    t++;
+    $("duel-show").textContent = t < 10
+      ? DIE[rnd(6)] + " " + DIE[rnd(6)] + " против " + DIE[rnd(6)] + " " + DIE[rnd(6)]
+      : DIE[a[0]] + " " + DIE[a[1]] + " против " + DIE[b[0]] + " " + DIE[b[1]];
+    if (t >= 10) {
+      clearInterval(timer);
+      report("duel-res", p, "У тебя " + sa + ", у бота " + sb + ":");
+      busy = false;
+    }
+  }, 90);
+};
+
+/* угадай число */
+for (let i = 1; i <= 6; i++) {
+  const b = document.createElement("button");
+  b.className = "mini eq"; b.textContent = i;
+  b.onclick = () => {
+    const n = bCheck(); if (n === null) return;
+    busy = true;
+    const num = rnd(6) + 1;
+    const p = payout(n, i === num ? 5 : 0, i === num ? "Бот: угадал число, победа" : "Бот: угадал число, проигрыш", 500);
+    report("g-res", p, "Бот загадал " + num + ":");
+    setTimeout(() => { busy = false; }, 600);
+  };
+  $("nums").appendChild(b);
+}
+
+/* крестики-нолики (ставка списывается при старте) */
+const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let tttOn = false, tttUser = null, tttStake = 0, tb = Array(9).fill(null);
+function drawTtt() {
+  const el = $("ttt");
+  el.innerHTML = "";
+  tb.forEach((v, i) => {
+    const d = document.createElement("div");
+    d.className = "tc" + (v ? " " + v.toLowerCase() : "");
+    d.textContent = v === "X" ? "✕" : v === "O" ? "◯" : "";
+    d.onclick = () => tttClick(i);
+    el.appendChild(d);
+  });
+}
+function tttWinner() {
+  for (const l of LINES) if (tb[l[0]] && tb[l[0]] === tb[l[1]] && tb[l[0]] === tb[l[2]]) return tb[l[0]];
+  return tb.every(Boolean) ? "draw" : null;
+}
+function tttFind(p) {
+  for (const l of LINES) {
+    const v = l.map(i => tb[i]);
+    if (v.filter(x => x === p).length === 2 && v.includes(null)) return l[v.indexOf(null)];
+  }
+  return null;
+}
+function tttBot() {
+  let m = tttFind("O");
+  if (m === null && rnd(100) < 65) m = tttFind("X");
+  if (m === null && tb[4] === null && rnd(100) < 60) m = 4;
+  if (m === null) { const e = tb.map((v, i) => v ? -1 : i).filter(i => i >= 0); m = e[rnd(e.length)]; }
+  tb[m] = "O";
+}
+function tttEnd(w) {
+  tttOn = false;
+  if (tttUser !== session || !has(session)) return;
+  const u = users[session], n = tttStake;
+  if (w === "X") {
+    u.balance += n * 2; log(session, "bonus", n * 2, "Бот: крестики-нолики, победа");
+    show("ttt-res", "Ты победил! +" + fmt(n) + " 🎉", true);
+  } else if (w === "draw") {
+    u.balance += n; log(session, "in", n, "Бот: крестики-нолики, ничья");
+    show("ttt-res", "Ничья — ставка вернулась", null);
+  } else {
+    show("ttt-res", "Бот победил. Ставка " + fmt(n) + " сгорела", false);
+  }
+  save(); renderStudent();
+}
+function tttClick(i) {
+  if (!tttOn || tttUser !== session || tb[i]) return;
+  tb[i] = "X";
+  let w = tttWinner();
+  if (!w) { tttBot(); w = tttWinner(); }
+  drawTtt();
+  if (w) tttEnd(w);
+}
+$("ttt-go").onclick = () => {
+  if (tttOn) return toast("Игра уже идёт — делай ход", "err");
+  const n = bCheck(); if (n === null) return;
+  users[session].balance -= n;
+  log(session, "withdraw", n, "Бот: крестики-нолики, ставка");
+  save(); renderStudent();
+  tttOn = true; tttUser = session; tttStake = n; tb = Array(9).fill(null);
+  show("ttt-res", "Твой ход ✕", null);
+  drawTtt();
+};
+drawTtt();
 
 $("cardnum").addEventListener("click", () => { showCard = !showCard; if (session && has(session)) renderStudent(); });
 
