@@ -367,6 +367,12 @@ button{background:linear-gradient(135deg,#a855f7,#7c3aed 58%,#9333ea);box-shadow
  button,.box,.acc,.stat,.qbtn{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
  .box:hover,.acc:hover,.stat:hover{border-color:#7651a3!important}
 }
+
+/* ===== Блокада 6x6 ===== */
+#bboard{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;width:100%;max-width:420px;aspect-ratio:1;margin:12px auto}
+.bc{display:flex;align-items:center;justify-content:center;font-size:clamp(20px,7vw,34px);background:#2a1d43;border:1px solid #493568;border-radius:12px;cursor:pointer;user-select:none}
+.bc.mv{background:#4b2d78;border-color:#c4a1ff}
+.bc.blkd{background:#3b1c35;border-color:#71304f}
 </style>
 </head>
 <body class="mode-auth">
@@ -411,6 +417,7 @@ button{background:linear-gradient(135deg,#a855f7,#7c3aed 58%,#9333ea);box-shadow
       <button class="tab" data-tab="shop"><span class="ni">🛍</span><span>Магазин</span></button>
       <button class="tab" data-tab="bots"><span class="ni">🤖</span><span>Боты</span></button>
       <button class="tab" data-tab="pvp"><span class="ni">♟</span><span>Игры</span></button>
+      <button class="tab" data-tab="blk"><span class="ni">🧱</span><span>Блокада</span></button>
       <div class="side-user">
         <div class="avatar" id="avatar2">A</div>
         <div><b id="sname"></b><small id="sbal"></small></div>
@@ -598,6 +605,31 @@ button{background:linear-gradient(135deg,#a855f7,#7c3aed 58%,#9333ea);box-shadow
               <div class="row" style="grid-template-columns:1fr 1fr">
                 <button class="mini neutral" onclick="pvpResign()">🏳 Сдаться</button>
                 <button class="mini neutral" onclick="pvpDraw()">🤝 Ничья</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="tab-blk" class="hidden">
+            <div id="blk-start" class="game">
+              <h3>🧱 Блокада 6×6</h3>
+              <p class="hint">Иди к краю соперника и закрывай ему путь блоками, но один путь всегда должен оставаться. Победитель забирает обе ставки.</p>
+              <input id="blk-opp" placeholder="Логин соперника" autocomplete="off">
+              <input id="blk-card" inputmode="numeric" placeholder="Номер карты соперника" autocomplete="off">
+              <input id="blk-bet" type="number" min="1" placeholder="Ставка с каждого">
+              <button onclick="startBlk()">Начать игру</button>
+              <div class="res" id="blk-msg"></div>
+            </div>
+            <div id="blk-game" class="game hidden">
+              <h3 id="blk-title"></h3>
+              <p class="hint" id="blk-turn" style="margin:0"></p>
+              <div class="row" style="grid-template-columns:1fr 1fr">
+                <button class="mini eq" id="blk-m1" onclick="bMode='move';drawBlk()">🚶 Идти</button>
+                <button class="mini eq" id="blk-m2" onclick="bMode='wall';drawBlk()">🧱 Блок</button>
+              </div>
+              <div id="bboard"></div>
+              <div class="row" style="grid-template-columns:1fr 1fr">
+                <button class="mini neutral" onclick="blkPass()">⏭ Пропустить</button>
+                <button class="mini neutral" onclick="blkResign()">🏳 Сдаться</button>
               </div>
             </div>
           </div>
@@ -889,12 +921,13 @@ function applyRemote() {
     if (!$("tab-shop").classList.contains("hidden")) drawShop();
     if (!$("tab-tasks").classList.contains("hidden")) drawTasks();
     if (!$("tab-pvp").classList.contains("hidden")) drawPvp();
+    if (!$("tab-blk").classList.contains("hidden")) drawBlk();
   }
 }
 async function dbPoll(first) {
   if (inflight || Date.now() < dirtyUntil || (document.hidden && !first)) return;
   try {
-    const keys = ["users", "pvp", "shop", "tasks", "subs", "notice"];
+    const keys = ["users", "pvp", "shop", "tasks", "subs", "notice", "blk"];
     const rs = await Promise.all(keys.map(k => fetch(DB + "/" + k + ".json")));
     if (rs.some(r => !r.ok)) throw new Error("db");
     const texts = await Promise.all(rs.map(r => r.text()));
@@ -911,6 +944,7 @@ async function dbPoll(first) {
     Object.keys(users).forEach(n => { synced[n] = JSON.stringify(users[n]); });
     try { localStorage.setItem(KEY, JSON.stringify(users)); } catch (e) {}
     if (data.pvp) localStorage.setItem(PVP_KEY, JSON.stringify(data.pvp)); else localStorage.removeItem(PVP_KEY);
+    if (data.blk) localStorage.setItem(BLK_KEY, JSON.stringify(data.blk)); else localStorage.removeItem(BLK_KEY);
     tasks = data.tasks ? normTasks(data.tasks) : tasks;
     if (data.tasks) { try { localStorage.setItem(TASKS_KEY, JSON.stringify(data.tasks)); } catch (e) {} }
     subs = {};
@@ -1061,11 +1095,12 @@ function renderStudent() {
 }
 
 function switchTab(t) {
-  ["send", "hist", "tasks", "casino", "shop", "bots", "pvp"].forEach(x => $("tab-" + x).classList.toggle("hidden", x !== t));
+  ["send", "hist", "tasks", "casino", "shop", "bots", "pvp", "blk"].forEach(x => $("tab-" + x).classList.toggle("hidden", x !== t));
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
   if (t === "shop") drawShop();
   if (t === "tasks") drawTasks();
   if (t === "pvp") drawPvp();
+  if (t === "blk") drawBlk();
 }
 document.querySelectorAll(".tab").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
 
@@ -2080,6 +2115,129 @@ $("ttt-go").onclick = () => {
 drawTtt();
 
 $("cardnum").addEventListener("click", () => { showCard = !showCard; if (session && has(session)) renderStudent(); });
+
+/* ---------- Блокада 6x6 ---------- */
+const BLK_KEY = "nexus_blk_v1";
+let blk = null, bMode = "move";
+function blkLoad() {
+  try { blk = JSON.parse(localStorage.getItem(BLK_KEY) || "null"); } catch (e) { blk = null; }
+  if (blk) { blk.blocks = blk.blocks || []; blk.left = blk.left || { w: 6, b: 6 }; }
+}
+function blkSave() {
+  localStorage.setItem(BLK_KEY, JSON.stringify(blk));
+  dirtyUntil = Date.now() + 2500;
+  fetch(DB + "/blk.json", { method: "PUT", body: JSON.stringify(blk) }).catch(() => dbStatus(false));
+}
+function blkClear() {
+  localStorage.removeItem(BLK_KEY);
+  dirtyUntil = Date.now() + 2500;
+  fetch(DB + "/blk.json", { method: "DELETE" }).catch(() => dbStatus(false));
+}
+function bfs(blocks, from, goalRow) {
+  const bl = new Set(blocks), seen = new Set([from[0] * 6 + from[1]]), q = [from];
+  while (q.length) {
+    const [r, c] = q.shift();
+    if (r === goalRow) return true;
+    for (const [dr, dc] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+      const nr = r + dr, nc = c + dc, k = nr * 6 + nc;
+      if (nr < 0 || nr > 5 || nc < 0 || nc > 5 || bl.has(k) || seen.has(k)) continue;
+      seen.add(k); q.push([nr, nc]);
+    }
+  }
+  return false;
+}
+function drawBlk() {
+  blkLoad();
+  const mine = blk && has(blk.w) && has(blk.b) && (blk.w === session || blk.b === session);
+  $("blk-start").classList.toggle("hidden", !!mine);
+  $("blk-game").classList.toggle("hidden", !mine);
+  if (blk && !mine && (!has(blk.w) || !has(blk.b))) { blkClear(); blk = null; }
+  if (blk && !mine) show("blk-msg", "Сейчас играют: " + blk.w + " и " + blk.b + ". Дождись окончания.", null);
+  if (!mine) return;
+  const me = blk.turn, cur = me === "w" ? blk.w : blk.b, pm = blk[me + "p"], po = blk[(me === "w" ? "b" : "w") + "p"];
+  $("blk-title").textContent = blk.w + " 🔵 против 🔴 " + blk.b + " · банк " + fmt(blk.bet * 2);
+  $("blk-turn").textContent = "Ход: " + cur + (cur === session ? " (твой)" : "") + " · блоков: " + blk.w + " — " + blk.left.w + ", " + blk.b + " — " + blk.left.b;
+  $("blk-m1").style.opacity = bMode === "move" ? 1 : .5;
+  $("blk-m2").style.opacity = bMode === "wall" ? 1 : .5;
+  const el = $("bboard");
+  el.innerHTML = "";
+  for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) {
+    const k = r * 6 + c, d = document.createElement("div");
+    d.className = "bc";
+    if (blk.blocks.includes(k)) { d.classList.add("blkd"); d.textContent = "🧱"; }
+    else if (blk.wp[0] === r && blk.wp[1] === c) d.textContent = "🔵";
+    else if (blk.bp[0] === r && blk.bp[1] === c) d.textContent = "🔴";
+    else if (bMode === "move" && cur === session && Math.abs(pm[0] - r) + Math.abs(pm[1] - c) === 1) d.classList.add("mv");
+    d.onclick = () => blkClick(r, c);
+    el.appendChild(d);
+  }
+}
+function startBlk() {
+  blkLoad();
+  if (blk) return toast("Сейчас уже идёт игра", "err");
+  const opp = $("blk-opp").value.trim(), card = $("blk-card").value.replace(/\s/g, "");
+  const bet = parseAmount($("blk-bet").value, false);
+  if (!opp || !card) return toast("Введи логин и номер карты соперника", "err");
+  if (!has(opp) || users[opp].card !== card) return toast("Логин и номер карты не совпадают", "err");
+  if (opp === session) return toast("Нельзя играть с самим собой", "err");
+  if (bet === null) return toast("Введи целую положительную ставку", "err");
+  if (bet > users[session].balance) return toast("У тебя недостаточно денег", "err");
+  if (bet > users[opp].balance) return toast("У соперника недостаточно денег", "err");
+  const inp = document.createElement("input");
+  inp.type = "password"; inp.placeholder = "Пароль соперника"; inp.autocomplete = "off";
+  openModal("Вызов от " + session, [pText(opp + ", играешь на " + fmt(bet) + "? Введи свой пароль."), inp], [
+    { text: "Отказаться", cls: "secondary" },
+    { text: "Принять", fn: () => {
+        if (inp.value !== users[opp].password) { toast("Неверный пароль", "err"); return false; }
+        users[session].balance -= bet; users[opp].balance -= bet;
+        log(session, "withdraw", bet, "Блокада: ставка против " + opp);
+        log(opp, "withdraw", bet, "Блокада: ставка против " + session);
+        blk = { w: session, b: opp, bet, turn: "w", wp: [5, 2], bp: [0, 3], blocks: [], left: { w: 6, b: 6 } };
+        save(); blkSave();
+        ["blk-opp", "blk-card", "blk-bet"].forEach(i => $(i).value = "");
+        renderStudent(); drawBlk();
+    } }
+  ]);
+}
+function blkClick(r, c) {
+  blkLoad(); if (!blk) return;
+  const me = blk.turn, op = me === "w" ? "b" : "w", cur = blk[me];
+  if (session !== cur) return toast("Сейчас ход соперника", "err");
+  const k = r * 6 + c, pm = blk[me + "p"], po = blk[op + "p"];
+  const occupied = blk.blocks.includes(k) || (po[0] === r && po[1] === c) || (pm[0] === r && pm[1] === c);
+  if (bMode === "move") {
+    if (Math.abs(pm[0] - r) + Math.abs(pm[1] - c) !== 1 || occupied) return toast("Сюда нельзя", "err");
+    blk[me + "p"] = [r, c];
+    if (r === (me === "w" ? 0 : 5)) return blkFinish(cur, "Дошёл до цели!");
+  } else {
+    if (blk.left[me] <= 0) return toast("Блоки закончились", "err");
+    if (occupied) return toast("Клетка занята", "err");
+    const nb = blk.blocks.concat(k);
+    if (!bfs(nb, blk.wp, 0) || !bfs(nb, blk.bp, 5)) return toast("Нельзя перекрыть путь полностью!", "err");
+    blk.blocks = nb; blk.left[me]--;
+  }
+  blk.turn = op; blkSave(); drawBlk();
+}
+function blkPass() {
+  blkLoad(); if (!blk || session !== blk[blk.turn]) return toast("Сейчас не твой ход", "err");
+  blk.turn = blk.turn === "w" ? "b" : "w"; blkSave(); drawBlk();
+}
+function blkResign() {
+  blkLoad(); if (!blk) return;
+  const winner = session === blk.w ? blk.b : blk.w;
+  openModal("Сдаться?", [pText("Ставка уйдёт игроку " + winner + ".")], [
+    { text: "Отмена", cls: "secondary" },
+    { text: "Сдаться", cls: "danger", fn: () => blkFinish(winner, session + " сдался.") }
+  ]);
+}
+function blkFinish(winner, text) {
+  const g = blk; blk = null; blkClear();
+  users[winner].balance += g.bet * 2;
+  log(winner, "bonus", g.bet * 2, "Блокада: победа над " + (winner === g.w ? g.b : g.w));
+  save(); renderStudent(); drawBlk();
+  const msg = text + " Победил " + winner + ": +" + fmt(g.bet * 2) + " 🎉";
+  show("blk-msg", msg, true); toast(msg);
+}
 
 /* ---------- старт ---------- */
 [$("username"), $("cardin"), $("password")].forEach(el =>
